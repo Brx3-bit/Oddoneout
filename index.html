@@ -749,6 +749,543 @@
       }
     }
 
+    // Wire up navigation buttons
+    document.getElementById("brand-home-btn").addEventListener("click", () => switchTab("home"));
+    document.getElementById("back-hub-btn").addEventListener("click", () => switchTab("home"));
+    document.querySelectorAll("[data-tab]").forEach(btn => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    // =========================================================================
+    // GAME 1: ODD EMOJI OUT
+    // Starts at 2x2 with 5.0s, grows +1x1 and adds +0.75s each round
+    // =========================================================================
+    const ODD_EMOJI_PAIRS = [
+      ["😀", "😃"], ["😄", "😁"], ["😆", "😅"], ["😊", "☺️"], ["😉", "😌"],
+      ["😎", "🤓"], ["😕", "🙁"], ["😮", "😯"], ["😴", "😪"], ["😛", "😜"],
+      ["🐶", "🐺"], ["🐱", "🐯"], ["🐭", "🐹"], ["🐰", "🐻"], ["🐸", "🐢"],
+      ["🍏", "🍐"], ["🍎", "🍅"], ["🍊", "🍋"], ["🍇", "🫐"], ["🍒", "🍓"],
+      ["🌕", "🌖"], ["🌞", "☀️"], ["⭐", "🌟"], ["🔥", "💥"], ["💧", "💦"],
+      ["❤️", "🧡"], ["💙", "💜"], ["🖤", "🤍"], ["🟢", "🟡"], ["🔴", "🟠"]
+    ];
+
+    const emojiRoundEl = document.getElementById("emoji-round");
+    const emojiGridSizeEl = document.getElementById("emoji-grid-size");
+    const emojiTimeTextEl = document.getElementById("emoji-time-text");
+    const emojiTimerBarEl = document.getElementById("emoji-timer-bar");
+    const emojiBestEl = document.getElementById("emoji-best");
+    const emojiGridEl = document.getElementById("emoji-grid");
+    const emojiOverlayEl = document.getElementById("emoji-overlay");
+    const emojiOverlayTitleEl = document.getElementById("emoji-overlay-title");
+    const emojiOverlayMsgEl = document.getElementById("emoji-overlay-message");
+    const emojiStartBtn = document.getElementById("emoji-start-btn");
+
+    let emojiRound = 1;
+    let emojiBest = Number(localStorage.getItem(STORAGE_KEYS.emoji)) || 0;
+    let emojiOddIndex = -1;
+    let emojiTimerId = null;
+    let emojiRoundDuration = 5000;
+    let emojiTimeRemaining = 5000;
+    let emojiEndTime = 0;
+    let isEmojiPlaying = false;
+    let emojiLastPairIndex = -1;
+
+    emojiBestEl.textContent = emojiBest;
+
+    function getEmojiRoundDuration(roundNum) {
+      return 5000 + (roundNum - 1) * 750;
+    }
+
+    function stopEmojiTimer() {
+      if (emojiTimerId) {
+        clearInterval(emojiTimerId);
+        emojiTimerId = null;
+        if (isEmojiPlaying) {
+          emojiTimeRemaining = Math.max(0, emojiEndTime - performance.now());
+        }
+      }
+    }
+
+    function resumeEmojiTimer() {
+      if (!isEmojiPlaying || emojiTimeRemaining <= 0) return;
+      stopEmojiTimer();
+      emojiEndTime = performance.now() + emojiTimeRemaining;
+      emojiTimerId = setInterval(() => {
+        emojiTimeRemaining = Math.max(0, emojiEndTime - performance.now());
+        updateEmojiTimerUI(emojiTimeRemaining, emojiRoundDuration);
+        if (emojiTimeRemaining <= 0) {
+          endEmojiGame("Time's up!", null);
+        }
+      }, 50);
+    }
+
+    function updateEmojiTimerUI(remaining, total) {
+      const pct = Math.max(0, Math.min(100, (remaining / total) * 100));
+      emojiTimerBarEl.style.width = `${pct}%`;
+      emojiTimeTextEl.textContent = (remaining / 1000).toFixed(1);
+
+      if (pct > 50) {
+        emojiTimerBarEl.className = "h-full w-full rounded-full bg-gradient-to-r from-emerald-400 to-teal-400 transition-colors duration-200";
+      } else if (pct > 25) {
+        emojiTimerBarEl.className = "h-full w-full rounded-full bg-gradient-to-r from-yellow-400 to-amber-500 transition-colors duration-200";
+      } else {
+        emojiTimerBarEl.className = "h-full w-full rounded-full bg-gradient-to-r from-rose-400 to-red-500 transition-colors duration-200";
+      }
+    }
+
+    function updateEmojiFontSize(dimension) {
+      const gap = dimension > 10 ? 3 : 6;
+      emojiGridEl.style.gap = `${gap}px`;
+      const gridWidth = emojiGridEl.clientWidth || 320;
+      const cellSize = (gridWidth - gap * (dimension - 1)) / dimension;
+      const fontSize = Math.max(10, Math.floor(cellSize * 0.58));
+      emojiGridEl.style.fontSize = `${fontSize}px`;
+    }
+
+    function startEmojiGame() {
+      emojiRound = 1;
+      isEmojiPlaying = true;
+      emojiOverlayEl.classList.add("hidden");
+      nextEmojiRound();
+    }
+
+    function nextEmojiRound() {
+      const dimension = emojiRound + 1;
+      const totalCells = dimension * dimension;
+
+      emojiRoundEl.textContent = emojiRound;
+      emojiGridSizeEl.textContent = `${dimension}×${dimension}`;
+      emojiGridEl.innerHTML = "";
+      emojiGridEl.style.gridTemplateColumns = `repeat(${dimension}, 1fr)`;
+      emojiGridEl.style.gridTemplateRows = `repeat(${dimension}, 1fr)`;
+
+      let pairIdx;
+      do {
+        pairIdx = Math.floor(Math.random() * ODD_EMOJI_PAIRS.length);
+      } while (pairIdx === emojiLastPairIndex && ODD_EMOJI_PAIRS.length > 1);
+      emojiLastPairIndex = pairIdx;
+
+      const pair = ODD_EMOJI_PAIRS[pairIdx];
+      const [commonEmoji, oddEmoji] = Math.random() < 0.5 ? [pair[0], pair[1]] : [pair[1], pair[0]];
+      emojiOddIndex = Math.floor(Math.random() * totalCells);
+
+      for (let i = 0; i < totalCells; i++) {
+        const cell = document.createElement("button");
+        cell.type = "button";
+        cell.className = "emoji-cell";
+        cell.textContent = i === emojiOddIndex ? oddEmoji : commonEmoji;
+        cell.dataset.index = i;
+        cell.addEventListener("click", handleEmojiCellClick);
+        emojiGridEl.appendChild(cell);
+      }
+
+      updateEmojiFontSize(dimension);
+      emojiRoundDuration = getEmojiRoundDuration(emojiRound);
+      emojiTimeRemaining = emojiRoundDuration;
+      updateEmojiTimerUI(emojiTimeRemaining, emojiRoundDuration);
+      resumeEmojiTimer();
+    }
+
+    function handleEmojiCellClick(e) {
+      if (!isEmojiPlaying) return;
+      const idx = Number(e.currentTarget.dataset.index);
+      stopEmojiTimer();
+
+      if (idx === emojiOddIndex) {
+        e.currentTarget.classList.add("correct");
+        isEmojiPlaying = false;
+        triggerConfetti(14);
+        setTimeout(() => {
+          emojiRound++;
+          isEmojiPlaying = true;
+          nextEmojiRound();
+        }, 280);
+      } else {
+        endEmojiGame("Oops, wrong emoji!", e.currentTarget);
+      }
+    }
+
+    function endEmojiGame(reason, wrongCell) {
+      isEmojiPlaying = false;
+      stopEmojiTimer();
+
+      const cleared = emojiRound - 1;
+      if (cleared > emojiBest) {
+        emojiBest = cleared;
+        localStorage.setItem(STORAGE_KEYS.emoji, emojiBest);
+        emojiBestEl.textContent = emojiBest;
+        updateHomeBestScores();
+      }
+
+      const cells = emojiGridEl.querySelectorAll(".emoji-cell");
+      if (wrongCell) wrongCell.classList.add("wrong");
+      if (cells[emojiOddIndex]) cells[emojiOddIndex].classList.add("correct");
+
+      setTimeout(() => {
+        emojiOverlayTitleEl.textContent = "Game Over!";
+        emojiOverlayMsgEl.innerHTML = `${reason}<br>You cleared <b>${cleared}</b> round${cleared === 1 ? "" : "s"} • Best: <b>${emojiBest}</b>.`;
+        emojiStartBtn.textContent = "Play Again! 🔄";
+        emojiOverlayEl.classList.remove("hidden");
+      }, 650);
+    }
+
+    emojiStartBtn.addEventListener("click", startEmojiGame);
+
+    // =========================================================================
+    // GAME 2: QUICK MATH
+    // Operators +, -, ×, ÷ (default + and -)
+    // + / -: 1-20 (non-negative), ×: 1-10, ÷: 1-20 integer-only
+    // =========================================================================
+    const mathStreakEl = document.getElementById("math-streak");
+    const mathBestEl = document.getElementById("math-best");
+    const mathCardEl = document.getElementById("math-card");
+    const mathRuleHintEl = document.getElementById("math-rule-hint");
+    const mathProblemEl = document.getElementById("math-problem");
+    const mathInputEl = document.getElementById("math-input");
+    const mathSubmitBtn = document.getElementById("math-submit-btn");
+    const mathFeedbackEl = document.getElementById("math-feedback");
+    const mathOverlayEl = document.getElementById("math-overlay");
+    const mathOverlayTitleEl = document.getElementById("math-overlay-title");
+    const mathOverlayMsgEl = document.getElementById("math-overlay-message");
+    const mathStartBtn = document.getElementById("math-start-btn");
+    const mathOpButtons = document.querySelectorAll("#math-operator-toggles .op-chip");
+
+    let mathSelectedOps = new Set(["+", "-"]);
+    let mathStreak = 0;
+    let mathBest = Number(localStorage.getItem(STORAGE_KEYS.math)) || 0;
+    let mathCorrectAnswer = 0;
+    let isMathPlaying = false;
+
+    mathBestEl.textContent = mathBest;
+
+    function updateMathRuleHint() {
+      const parts = [];
+      if (mathSelectedOps.has("+") || mathSelectedOps.has("-")) parts.push("+ / − use 1–20");
+      if (mathSelectedOps.has("×")) parts.push("× uses 1–10");
+      if (mathSelectedOps.has("÷")) parts.push("÷ uses 1–20 exact");
+      mathRuleHintEl.textContent = parts.join(" • ");
+    }
+
+    mathOpButtons.forEach(btn => {
+      btn.addEventListener("click", () => {
+        const op = btn.dataset.op;
+        if (mathSelectedOps.has(op)) {
+          if (mathSelectedOps.size === 1) return; // keep at least 1 active
+          mathSelectedOps.delete(op);
+          btn.classList.remove("selected");
+        } else {
+          mathSelectedOps.add(op);
+          btn.classList.add("selected");
+        }
+        updateMathRuleHint();
+        if (isMathPlaying) {
+          nextMathProblem();
+        }
+      });
+    });
+
+    function randInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function startMathGame() {
+      mathStreak = 0;
+      mathStreakEl.textContent = mathStreak;
+      mathFeedbackEl.textContent = "";
+      isMathPlaying = true;
+      mathOverlayEl.classList.add("hidden");
+      nextMathProblem();
+    }
+
+    function nextMathProblem() {
+      const ops = Array.from(mathSelectedOps);
+      const op = ops[Math.floor(Math.random() * ops.length)];
+      let a = 1;
+      let b = 1;
+
+      if (op === "+") {
+        a = randInt(1, 20);
+        b = randInt(1, 20);
+        mathCorrectAnswer = a + b;
+      } else if (op === "-") {
+        a = randInt(1, 20);
+        b = randInt(1, 20);
+        if (b > a) [a, b] = [b, a];
+        mathCorrectAnswer = a - b;
+      } else if (op === "×") {
+        a = randInt(1, 10);
+        b = randInt(1, 10);
+        mathCorrectAnswer = a * b;
+      } else {
+        // Integer-only division with dividend & divisor in 1–20
+        const validPairs = [];
+        for (let dividend = 1; dividend <= 20; dividend++) {
+          for (let divisor = 1; divisor <= dividend; divisor++) {
+            if (dividend % divisor === 0) {
+              validPairs.push([dividend, divisor]);
+            }
+          }
+        }
+        [a, b] = validPairs[Math.floor(Math.random() * validPairs.length)];
+        mathCorrectAnswer = a / b;
+      }
+
+      const displayOp = op === "-" ? "−" : op;
+      mathProblemEl.textContent = `${a} ${displayOp} ${b} = ?`;
+      mathInputEl.value = "";
+      setTimeout(() => mathInputEl.focus(), 30);
+    }
+
+    function submitMathAnswer() {
+      if (!isMathPlaying) return;
+      const raw = mathInputEl.value.trim();
+      if (raw === "") return;
+
+      const userVal = Number(raw);
+      if (userVal === mathCorrectAnswer) {
+        mathStreak++;
+        mathStreakEl.textContent = mathStreak;
+        if (mathStreak > mathBest) {
+          mathBest = mathStreak;
+          localStorage.setItem(STORAGE_KEYS.math, mathBest);
+          mathBestEl.textContent = mathBest;
+          updateHomeBestScores();
+        }
+
+        mathCardEl.classList.add("animate-pop", "border-emerald-500", "bg-emerald-50");
+        mathFeedbackEl.className = "h-7 text-base font-extrabold text-center text-emerald-600";
+        mathFeedbackEl.textContent = "🎉 Awesome job!";
+        triggerConfetti(10);
+
+        setTimeout(() => {
+          mathCardEl.classList.remove("animate-pop", "border-emerald-500", "bg-emerald-50");
+          mathFeedbackEl.textContent = "";
+          nextMathProblem();
+        }, 320);
+      } else {
+        isMathPlaying = false;
+        mathCardEl.classList.add("animate-shake", "border-rose-400", "bg-rose-50");
+        mathFeedbackEl.className = "h-7 text-base font-extrabold text-center text-rose-600";
+        mathFeedbackEl.textContent = `Oops! The answer was ${mathCorrectAnswer}.`;
+
+        setTimeout(() => {
+          mathCardEl.classList.remove("animate-shake", "border-rose-400", "bg-rose-50");
+          mathOverlayTitleEl.textContent = mathStreak >= 5 ? "Great Math! 🌟" : "Good Try! 😊";
+          mathOverlayMsgEl.innerHTML = `The right answer was <b>${mathCorrectAnswer}</b>.<br>Your streak: <b>${mathStreak}</b> • Best: <b>${mathBest}</b>.`;
+          mathStartBtn.textContent = "Play Again! 🔄";
+          mathOverlayEl.classList.remove("hidden");
+        }, 700);
+      }
+    }
+
+    mathSubmitBtn.addEventListener("click", submitMathAnswer);
+    mathInputEl.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") submitMathAnswer();
+    });
+    mathStartBtn.addEventListener("click", startMathGame);
+
+    // =========================================================================
+    // GAME 3: MEMORY FLIP
+    // Starts at 2x2 with 1 mistake, grows +1x1 and adds +2 mistakes each round
+    // =========================================================================
+    const MEMORY_EMOJIS = [
+      "🐶", "🐱", "🐭", "🐹", "🐰", "🦊", "🐻", "🐼",
+      "🐨", "🐯", "🦁", "🐮", "🐷", "🐸", "🐵", "🦄",
+      "🍎", "🍊", "🍋", "🍉", "🍇", "🍓", "🍒", "🍑",
+      "🚗", "🚕", "🚀", "🛸", "⚽", "🏀", "🎸", "🎲",
+      "🌞", "🌈", "🔥", "💎", "🎈", "🎁", "🍦", "🍩"
+    ];
+
+    const memoryRoundEl = document.getElementById("memory-round");
+    const memoryGridSizeEl = document.getElementById("memory-grid-size");
+    const memoryMistakesEl = document.getElementById("memory-mistakes");
+    const memoryBestEl = document.getElementById("memory-best");
+    const memoryHeartsBarEl = document.getElementById("memory-hearts-bar");
+    const memoryGridEl = document.getElementById("memory-grid");
+    const memoryOverlayEl = document.getElementById("memory-overlay");
+    const memoryOverlayTitleEl = document.getElementById("memory-overlay-title");
+    const memoryOverlayMsgEl = document.getElementById("memory-overlay-message");
+    const memoryStartBtn = document.getElementById("memory-start-btn");
+
+    let memoryRound = 1;
+    let memoryBest = Number(localStorage.getItem(STORAGE_KEYS.memory)) || 0;
+    let memoryMaxMistakes = 1;
+    let memoryMistakesLeft = 1;
+    let memoryFlipped = [];
+    let memoryMatchedCount = 0;
+    let memoryTotalToMatch = 0;
+    let isMemoryLocked = false;
+    let isMemoryPlaying = false;
+
+    memoryBestEl.textContent = memoryBest;
+
+    function updateMemoryHeartsUI() {
+      memoryMistakesEl.textContent = `${memoryMistakesLeft} / ${memoryMaxMistakes}`;
+      memoryHeartsBarEl.innerHTML = `<span class="text-xs font-extrabold text-purple-700 mr-1">Mistakes Left:</span>`;
+      const displayLimit = Math.min(memoryMaxMistakes, 15);
+      for (let i = 0; i < displayLimit; i++) {
+        const span = document.createElement("span");
+        span.className = "text-sm leading-none";
+        span.textContent = i < memoryMistakesLeft ? "❤️" : "🤍";
+        memoryHeartsBarEl.appendChild(span);
+      }
+      if (memoryMaxMistakes > displayLimit) {
+        const more = document.createElement("span");
+        more.className = "text-xs font-extrabold text-pink-600 ml-1";
+        more.textContent = `(${memoryMistakesLeft} left)`;
+        memoryHeartsBarEl.appendChild(more);
+      }
+    }
+
+    function updateMemoryFontSize(dimension) {
+      const gap = dimension > 6 ? 4 : 8;
+      memoryGridEl.style.gap = `${gap}px`;
+      const gridWidth = memoryGridEl.clientWidth || 320;
+      const cellSize = (gridWidth - gap * (dimension - 1)) / dimension;
+      const fontSize = Math.max(12, Math.floor(cellSize * 0.52));
+      memoryGridEl.style.fontSize = `${fontSize}px`;
+    }
+
+    function startMemoryGame() {
+      memoryRound = 1;
+      isMemoryPlaying = true;
+      memoryOverlayEl.classList.add("hidden");
+      nextMemoryRound();
+    }
+
+    function nextMemoryRound() {
+      const dimension = memoryRound + 1;
+      const totalCells = dimension * dimension;
+      memoryMaxMistakes = 1 + (memoryRound - 1) * 2; // 1, 3, 5, 7...
+      memoryMistakesLeft = memoryMaxMistakes;
+      memoryFlipped = [];
+      memoryMatchedCount = 0;
+      isMemoryLocked = false;
+
+      memoryRoundEl.textContent = memoryRound;
+      memoryGridSizeEl.textContent = `${dimension}×${dimension}`;
+      updateMemoryHeartsUI();
+
+      const hasWild = totalCells % 2 === 1;
+      const pairCount = Math.floor(totalCells / 2);
+      memoryTotalToMatch = pairCount * 2;
+
+      const selectedEmojis = shuffle(MEMORY_EMOJIS).slice(0, pairCount);
+      const deck = [];
+      selectedEmojis.forEach(emoji => {
+        deck.push({ emoji, isWild: false });
+        deck.push({ emoji, isWild: false });
+      });
+      if (hasWild) {
+        deck.push({ emoji: "⭐", isWild: true });
+      }
+      const shuffledDeck = shuffle(deck);
+
+      memoryGridEl.innerHTML = "";
+      memoryGridEl.style.gridTemplateColumns = `repeat(${dimension}, 1fr)`;
+      memoryGridEl.style.gridTemplateRows = `repeat(${dimension}, 1fr)`;
+
+      shuffledDeck.forEach((item, index) => {
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = "memory-card";
+        card.dataset.index = index;
+        card.dataset.emoji = item.emoji;
+
+        if (item.isWild) {
+          card.classList.add("matched", "wild");
+          card.disabled = true;
+        }
+
+        card.innerHTML = `
+          <div class="memory-card-inner">
+            <div class="memory-card-front">?</div>
+            <div class="memory-card-back">${item.emoji}</div>
+          </div>
+        `;
+
+        if (!item.isWild) {
+          card.addEventListener("click", handleMemoryCardClick);
+        }
+        memoryGridEl.appendChild(card);
+      });
+
+      updateMemoryFontSize(dimension);
+    }
+
+    function handleMemoryCardClick(e) {
+      if (!isMemoryPlaying || isMemoryLocked) return;
+      const card = e.currentTarget;
+      if (card.classList.contains("flipped") || card.classList.contains("matched")) return;
+
+      card.classList.add("flipped");
+      memoryFlipped.push(card);
+
+      if (memoryFlipped.length === 2) {
+        isMemoryLocked = true;
+        const [first, second] = memoryFlipped;
+
+        if (first.dataset.emoji === second.dataset.emoji) {
+          first.classList.add("matched");
+          second.classList.add("matched");
+          memoryMatchedCount += 2;
+          memoryFlipped = [];
+          isMemoryLocked = false;
+
+          if (memoryMatchedCount === memoryTotalToMatch) {
+            triggerConfetti(22);
+            const cleared = memoryRound;
+            if (cleared > memoryBest) {
+              memoryBest = cleared;
+              localStorage.setItem(STORAGE_KEYS.memory, memoryBest);
+              memoryBestEl.textContent = memoryBest;
+              updateHomeBestScores();
+            }
+            setTimeout(() => {
+              memoryRound++;
+              nextMemoryRound();
+            }, 650);
+          }
+        } else {
+          memoryMistakesLeft = Math.max(0, memoryMistakesLeft - 1);
+          updateMemoryHeartsUI();
+          first.classList.add("mismatch");
+          second.classList.add("mismatch");
+
+          setTimeout(() => {
+            first.classList.remove("flipped", "mismatch");
+            second.classList.remove("flipped", "mismatch");
+            memoryFlipped = [];
+            isMemoryLocked = false;
+
+            if (memoryMistakesLeft <= 0) {
+              isMemoryPlaying = false;
+              const cleared = memoryRound - 1;
+              if (cleared > memoryBest) {
+                memoryBest = cleared;
+                localStorage.setItem(STORAGE_KEYS.memory, memoryBest);
+                memoryBestEl.textContent = memoryBest;
+                updateHomeBestScores();
+              }
+              memoryOverlayTitleEl.textContent = "Out of Mistakes!";
+              memoryOverlayMsgEl.innerHTML = `You cleared <b>${cleared}</b> round${cleared === 1 ? "" : "s"} • Best: <b>${memoryBest}</b>.`;
+              memoryStartBtn.textContent = "Play Again! 🔄";
+              memoryOverlayEl.classList.remove("hidden");
+            }
+          }, 700);
+        }
+      }
+    }
+
     memoryStartBtn.addEventListener("click", startMemoryGame);
 
     // =========================================================================
