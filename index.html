@@ -241,6 +241,49 @@
       color: #ffffff;
       box-shadow: 0 3px 0 rgba(2, 132, 199, 0.4);
     }
+
+    /* Animal Spelling Letter Slots */
+    .letter-slot {
+      width: clamp(24px, 6.2vw, 42px);
+      height: clamp(32px, 7.5vw, 50px);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-bottom: 4px solid #fb923c;
+      background: #fff7ed;
+      border-radius: 10px 10px 4px 4px;
+      font-family: 'Fredoka', 'Nunito', sans-serif;
+      font-weight: 700;
+      font-size: clamp(1rem, 3.8vw, 1.5rem);
+      color: #9a3412;
+      text-transform: uppercase;
+      transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .letter-slot.filled {
+      background: #fef08a;
+      border-color: #eab308;
+      color: #713f12;
+      transform: translateY(-2px);
+    }
+
+    .letter-slot.hinted {
+      background: #dcfce7;
+      border-color: #22c55e;
+      color: #166534;
+    }
+
+    .letter-slot.correct {
+      background: #4ade80;
+      border-color: #16a34a;
+      color: #ffffff;
+    }
+
+    .letter-slot.wrong {
+      background: #fecdd3;
+      border-color: #e11d48;
+      color: #9f1239;
+    }
   </style>
 </head>
 <body class="flex flex-col min-h-screen">
@@ -281,6 +324,9 @@
         <button data-tab="memory" class="tab-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold text-sky-800 hover:bg-sky-100 transition whitespace-nowrap">
           🃏 Memory Flip
         </button>
+        <button data-tab="spelling" class="tab-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold text-sky-800 hover:bg-sky-100 transition whitespace-nowrap">
+          🦁 Animal Spelling
+        </button>
       </nav>
     </div>
   </header>
@@ -292,71 +338,90 @@
     <section id="view-home" class="w-full space-y-7">
       <div class="text-center space-y-2 py-2">
         <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/80 border-2 border-yellow-300 shadow-sm text-sm font-extrabold text-amber-600 animate-float">
-          ⭐ 3 Endless Brain Games
+          ⭐ 4 Endless Brain Games
         </div>
         <h1 class="font-display text-4xl sm:text-5xl font-bold tracking-tight text-sky-900">
           Pick Your <span class="text-pink-500">Fun Game!</span>
         </h1>
         <p class="text-slate-600 font-bold text-sm sm:text-base max-w-xl mx-auto">
-          Practice your eyes, your math skills, and your memory! Every best score is saved automatically.
+          Practice your eyes, your math skills, your memory, and your spelling! Every best score is saved automatically.
         </p>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
         <!-- Card 1: Odd Emoji Out -->
-        <div class="bg-white border-4 border-sky-300 rounded-3xl p-6 flex flex-col justify-between gap-5 hover:-translate-y-1.5 transition shadow-xl">
+        <div class="bg-white border-4 border-sky-300 rounded-3xl p-5 flex flex-col justify-between gap-4 hover:-translate-y-1.5 transition shadow-xl">
           <div class="space-y-3">
             <div class="flex items-center justify-between">
-              <span class="w-14 h-14 rounded-2xl bg-sky-100 border-2 border-sky-200 flex items-center justify-center text-3xl">👀</span>
-              <span class="text-xs font-extrabold px-3 py-1.5 rounded-full bg-yellow-100 text-amber-700 border-2 border-yellow-300">
+              <span class="w-13 h-13 p-2.5 rounded-2xl bg-sky-100 border-2 border-sky-200 flex items-center justify-center text-3xl">👀</span>
+              <span class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-yellow-100 text-amber-700 border-2 border-yellow-300">
                 🏆 Best: <span id="home-best-emoji">0</span>
               </span>
             </div>
-            <h2 class="font-display text-2xl font-bold text-sky-900">Odd Emoji Out</h2>
-            <p class="text-sm text-slate-600 font-semibold leading-relaxed">
+            <h2 class="font-display text-xl font-bold text-sky-900">Odd Emoji Out</h2>
+            <p class="text-xs sm:text-sm text-slate-600 font-semibold leading-relaxed">
               Spot the silly different emoji! Starts at 2×2 with <b>5.0s</b>, then grows +1×1 and adds <b>+0.75s</b> every round.
             </p>
           </div>
-          <button data-tab="emoji" class="btn-bubbly w-full py-3 rounded-2xl bg-gradient-to-r from-sky-400 to-blue-500 text-white font-display font-bold text-lg">
+          <button data-tab="emoji" class="btn-bubbly w-full py-2.5 rounded-2xl bg-gradient-to-r from-sky-400 to-blue-500 text-white font-display font-bold text-base">
             Play Odd Emoji! 🚀
           </button>
         </div>
 
         <!-- Card 2: Quick Math -->
-        <div class="bg-white border-4 border-emerald-300 rounded-3xl p-6 flex flex-col justify-between gap-5 hover:-translate-y-1.5 transition shadow-xl">
+        <div class="bg-white border-4 border-emerald-300 rounded-3xl p-5 flex flex-col justify-between gap-4 hover:-translate-y-1.5 transition shadow-xl">
           <div class="space-y-3">
             <div class="flex items-center justify-between">
-              <span class="w-14 h-14 rounded-2xl bg-emerald-100 border-2 border-emerald-200 flex items-center justify-center text-3xl">➕</span>
-              <span class="text-xs font-extrabold px-3 py-1.5 rounded-full bg-yellow-100 text-amber-700 border-2 border-yellow-300">
+              <span class="w-13 h-13 p-2.5 rounded-2xl bg-emerald-100 border-2 border-emerald-200 flex items-center justify-center text-3xl">➕</span>
+              <span class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-yellow-100 text-amber-700 border-2 border-yellow-300">
                 🏆 Best: <span id="home-best-math">0</span>
               </span>
             </div>
-            <h2 class="font-display text-2xl font-bold text-emerald-800">Quick Math</h2>
-            <p class="text-sm text-slate-600 font-semibold leading-relaxed">
+            <h2 class="font-display text-xl font-bold text-emerald-800">Quick Math</h2>
+            <p class="text-xs sm:text-sm text-slate-600 font-semibold leading-relaxed">
               Pick your operators (<b>+, −, ×, ÷</b>)! Friendly integer answers keep the streak going until you miss one.
             </p>
           </div>
-          <button data-tab="math" class="btn-bubbly w-full py-3 rounded-2xl bg-gradient-to-r from-emerald-400 to-teal-500 text-white font-display font-bold text-lg">
+          <button data-tab="math" class="btn-bubbly w-full py-2.5 rounded-2xl bg-gradient-to-r from-emerald-400 to-teal-500 text-white font-display font-bold text-base">
             Play Quick Math! 🧮
           </button>
         </div>
 
         <!-- Card 3: Memory Flip -->
-        <div class="bg-white border-4 border-purple-300 rounded-3xl p-6 flex flex-col justify-between gap-5 hover:-translate-y-1.5 transition shadow-xl">
+        <div class="bg-white border-4 border-purple-300 rounded-3xl p-5 flex flex-col justify-between gap-4 hover:-translate-y-1.5 transition shadow-xl">
           <div class="space-y-3">
             <div class="flex items-center justify-between">
-              <span class="w-14 h-14 rounded-2xl bg-purple-100 border-2 border-purple-200 flex items-center justify-center text-3xl">🃏</span>
-              <span class="text-xs font-extrabold px-3 py-1.5 rounded-full bg-yellow-100 text-amber-700 border-2 border-yellow-300">
+              <span class="w-13 h-13 p-2.5 rounded-2xl bg-purple-100 border-2 border-purple-200 flex items-center justify-center text-3xl">🃏</span>
+              <span class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-yellow-100 text-amber-700 border-2 border-yellow-300">
                 🏆 Best: <span id="home-best-memory">0</span>
               </span>
             </div>
-            <h2 class="font-display text-2xl font-bold text-purple-800">Memory Flip</h2>
-            <p class="text-sm text-slate-600 font-semibold leading-relaxed">
+            <h2 class="font-display text-xl font-bold text-purple-800">Memory Flip</h2>
+            <p class="text-xs sm:text-sm text-slate-600 font-semibold leading-relaxed">
               Flip cards to match pairs! Starts at 2×2 with <b>1 mistake</b>, then grows +1×1 and adds <b>+2 mistakes</b> every round.
             </p>
           </div>
-          <button data-tab="memory" class="btn-bubbly w-full py-3 rounded-2xl bg-gradient-to-r from-purple-400 to-pink-500 text-white font-display font-bold text-lg">
+          <button data-tab="memory" class="btn-bubbly w-full py-2.5 rounded-2xl bg-gradient-to-r from-purple-400 to-pink-500 text-white font-display font-bold text-base">
             Play Memory Flip! ✨
+          </button>
+        </div>
+
+        <!-- Card 4: Animal Spelling -->
+        <div class="bg-white border-4 border-orange-300 rounded-3xl p-5 flex flex-col justify-between gap-4 hover:-translate-y-1.5 transition shadow-xl">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="w-13 h-13 p-2.5 rounded-2xl bg-orange-100 border-2 border-orange-200 flex items-center justify-center text-3xl">🦁</span>
+              <span class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-yellow-100 text-amber-700 border-2 border-yellow-300">
+                🏆 Best: <span id="home-best-spelling">0</span>
+              </span>
+            </div>
+            <h2 class="font-display text-xl font-bold text-orange-700">Animal Spelling</h2>
+            <p class="text-xs sm:text-sm text-slate-600 font-semibold leading-relaxed">
+              Look at the cute animal and spell its name! Harder words come with fun clues and starter letter hints.
+            </p>
+          </div>
+          <button data-tab="spelling" class="btn-bubbly w-full py-2.5 rounded-2xl bg-gradient-to-r from-orange-400 to-amber-500 text-white font-display font-bold text-base">
+            Play Spelling! 🔤
           </button>
         </div>
       </div>
@@ -518,6 +583,80 @@
       </div>
     </section>
 
+    <!-- ==================== GAME 4: ANIMAL SPELLING ==================== -->
+    <section id="view-spelling" class="hidden w-full max-w-[560px] flex flex-col gap-3.5">
+      <div class="bg-white border-4 border-orange-300 rounded-2xl px-4 py-3 grid grid-cols-3 gap-2 text-center shadow-lg">
+        <div>
+          <div class="text-[11px] uppercase tracking-wider text-orange-500 font-extrabold">Round / Streak</div>
+          <div class="font-display text-xl font-bold text-orange-700 tabular-nums" id="spelling-streak">0</div>
+        </div>
+        <div>
+          <div class="text-[11px] uppercase tracking-wider text-sky-500 font-extrabold">Difficulty</div>
+          <div class="font-display text-xl font-bold text-emerald-600" id="spelling-tier">Easy</div>
+        </div>
+        <div>
+          <div class="text-[11px] uppercase tracking-wider text-amber-500 font-extrabold">Best Streak</div>
+          <div class="font-display text-xl font-bold text-amber-600 tabular-nums" id="spelling-best">0</div>
+        </div>
+      </div>
+
+      <div id="spelling-card" class="relative bg-white border-4 border-orange-300 rounded-3xl p-5 sm:p-7 flex flex-col items-center justify-center gap-4 shadow-xl min-h-[420px]">
+        <!-- Animal Picture Frame -->
+        <div class="w-36 h-36 sm:w-44 sm:h-44 rounded-3xl bg-gradient-to-br from-yellow-100 via-orange-50 to-pink-100 border-4 border-orange-200 shadow-inner flex items-center justify-center">
+          <span id="spelling-emoji" class="text-7xl sm:text-8xl animate-float leading-none">🐱</span>
+        </div>
+
+        <!-- Clue Box -->
+        <div id="spelling-clue" class="min-h-[28px] px-4 py-1.5 rounded-full bg-amber-50 border-2 border-amber-200 text-amber-800 font-bold text-xs sm:text-sm text-center hidden"></div>
+
+        <!-- Live Letter Slots -->
+        <div id="spelling-slots" class="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 my-1"></div>
+
+        <!-- Input & Buttons -->
+        <div class="flex flex-col sm:flex-row items-center gap-2.5 w-full max-w-md mt-1">
+          <input
+            id="spelling-input"
+            type="text"
+            placeholder="Type the animal..."
+            autocomplete="off"
+            autocapitalize="characters"
+            spellcheck="false"
+            class="flex-1 w-full bg-orange-50 border-4 border-orange-300 focus:border-amber-500 rounded-2xl px-4 py-3 text-center font-display text-2xl font-bold text-slate-800 uppercase tracking-wider focus:outline-none transition"
+          />
+          <div class="flex items-center gap-2 w-full sm:w-auto justify-center">
+            <button
+              id="spelling-hint-btn"
+              type="button"
+              class="btn-bubbly px-4 py-3 rounded-2xl bg-gradient-to-r from-yellow-300 to-amber-400 text-amber-950 font-display font-bold text-lg shrink-0"
+            >
+              💡 Hint
+            </button>
+            <button
+              id="spelling-submit-btn"
+              type="button"
+              class="btn-bubbly px-6 py-3 rounded-2xl bg-gradient-to-r from-orange-400 to-pink-500 text-white font-display font-bold text-lg shrink-0"
+            >
+              Check!
+            </button>
+          </div>
+        </div>
+
+        <div id="spelling-feedback" class="h-7 text-base font-extrabold text-center"></div>
+
+        <!-- Overlay -->
+        <div id="spelling-overlay" class="absolute inset-0 bg-white/95 backdrop-blur-sm rounded-[20px] flex flex-col items-center justify-center text-center p-6 gap-4 z-10">
+          <div class="text-5xl animate-float">🦁</div>
+          <h2 id="spelling-overlay-title" class="font-display text-3xl sm:text-4xl font-bold text-orange-700">Animal Spelling</h2>
+          <p id="spelling-overlay-message" class="text-slate-600 font-bold text-sm sm:text-base max-w-sm leading-relaxed">
+            Look at the animal picture and type its name to spell it! Harder words come with fun clues and starter letter hints. Press <b>Enter</b> or tap <b>Check!</b>.
+          </p>
+          <button id="spelling-start-btn" class="btn-bubbly mt-1 px-8 py-3.5 rounded-2xl bg-gradient-to-r from-orange-400 to-amber-500 text-white font-display font-bold text-xl">
+            Start Game! 🐾
+          </button>
+        </div>
+      </div>
+    </section>
+
   </main>
 
   <footer class="py-4 text-center text-xs font-bold text-slate-600">
@@ -554,14 +693,16 @@
     const STORAGE_KEYS = {
       emoji: "arcade_kids_best_emoji",
       math: "arcade_kids_best_math",
-      memory: "arcade_kids_best_memory"
+      memory: "arcade_kids_best_memory",
+      spelling: "arcade_kids_best_spelling"
     };
 
     const views = {
       home: document.getElementById("view-home"),
       emoji: document.getElementById("view-emoji"),
       math: document.getElementById("view-math"),
-      memory: document.getElementById("view-memory")
+      memory: document.getElementById("view-memory"),
+      spelling: document.getElementById("view-spelling")
     };
 
     const tabButtons = document.querySelectorAll(".tab-btn");
@@ -570,6 +711,7 @@
       document.getElementById("home-best-emoji").textContent = Number(localStorage.getItem(STORAGE_KEYS.emoji)) || 0;
       document.getElementById("home-best-math").textContent = Number(localStorage.getItem(STORAGE_KEYS.math)) || 0;
       document.getElementById("home-best-memory").textContent = Number(localStorage.getItem(STORAGE_KEYS.memory)) || 0;
+      document.getElementById("home-best-spelling").textContent = Number(localStorage.getItem(STORAGE_KEYS.spelling)) || 0;
     }
 
     function switchTab(tabName) {
@@ -600,584 +742,311 @@
         if (memoryGridEl.children.length > 0) {
           updateMemoryFontSize(memoryRound + 1);
         }
-      }
-    }
-
-    document.querySelectorAll("[data-tab]").forEach(el => {
-      el.addEventListener("click", () => switchTab(el.dataset.tab));
-    });
-    document.getElementById("brand-home-btn").addEventListener("click", () => switchTab("home"));
-
-    // =========================================================================
-    // GAME 1: ODD EMOJI OUT (Starts at 5.0s, +0.75s every round!)
-    // =========================================================================
-    const EMOJI_PAIRS = [
-      ["😀", "😃"], ["😄", "😁"], ["😆", "😅"], ["😊", "☺️"], ["😉", "😌"],
-      ["😎", "🤓"], ["😕", "🙁"], ["😮", "😯"], ["😴", "😪"], ["😛", "😜"],
-      ["🐶", "🐺"], ["🐱", "🐯"], ["🐭", "🐹"], ["🐰", "🐻"], ["🐸", "🐢"],
-      ["🍏", "🍐"], ["🍎", "🍅"], ["🍊", "🍋"], ["🍇", "🫐"], ["🍒", "🍓"],
-      ["🌕", "🌖"], ["🌞", "☀️"], ["⭐", "🌟"], ["🔥", "💥"], ["💧", "💦"],
-      ["❤️", "🧡"], ["💙", "💜"], ["🖤", "🤍"], ["🟢", "🟡"], ["🔴", "🟠"],
-      ["🔒", "🔓"], ["🔔", "🔕"], ["📌", "📍"], ["✏️", "✒️"], ["⏰", "⏱️"],
-      ["🚗", "🚕"], ["🚌", "🚐"], ["✈️", "🛫"], ["🚀", "🛸"], ["⛵", "🚤"],
-      ["⚽", "🏀"], ["🎾", "🥎"], ["🎲", "🎯"], ["🎸", "🎻"], ["🎧", "🎤"]
-    ];
-
-    const EMOJI_BASE_TIME_MS = 5000;   // Round 1: 5.0 seconds
-    const EMOJI_STEP_TIME_MS = 750;    // +0.75 seconds per round
-
-    const emojiGridEl = document.getElementById("emoji-grid");
-    const emojiRoundEl = document.getElementById("emoji-round");
-    const emojiGridSizeEl = document.getElementById("emoji-grid-size");
-    const emojiTimeTextEl = document.getElementById("emoji-time-text");
-    const emojiTimerBarEl = document.getElementById("emoji-timer-bar");
-    const emojiBestEl = document.getElementById("emoji-best");
-    const emojiOverlayEl = document.getElementById("emoji-overlay");
-    const emojiOverlayTitleEl = document.getElementById("emoji-overlay-title");
-    const emojiOverlayMsgEl = document.getElementById("emoji-overlay-message");
-    const emojiStartBtn = document.getElementById("emoji-start-btn");
-
-    let emojiRound = 1;
-    let emojiCurrentMaxTime = EMOJI_BASE_TIME_MS;
-    let emojiBest = Number(localStorage.getItem(STORAGE_KEYS.emoji)) || 0;
-    let emojiOddIndex = -1;
-    let emojiTimerId = null;
-    let emojiEndTime = 0;
-    let emojiRemainingPaused = EMOJI_BASE_TIME_MS;
-    let isEmojiPlaying = false;
-    let lastEmojiPairIdx = -1;
-
-    emojiBestEl.textContent = emojiBest;
-
-    function getEmojiRoundTime(roundNum) {
-      return EMOJI_BASE_TIME_MS + (roundNum - 1) * EMOJI_STEP_TIME_MS;
-    }
-
-    function startEmojiGame() {
-      emojiRound = 1;
-      isEmojiPlaying = true;
-      emojiOverlayEl.classList.add("hidden");
-      nextEmojiRound();
-    }
-
-    function pickEmojiPair() {
-      let idx;
-      do {
-        idx = Math.floor(Math.random() * EMOJI_PAIRS.length);
-      } while (idx === lastEmojiPairIdx && EMOJI_PAIRS.length > 1);
-      lastEmojiPairIdx = idx;
-      const pair = EMOJI_PAIRS[idx];
-      return Math.random() < 0.5 ? [pair[0], pair[1]] : [pair[1], pair[0]];
-    }
-
-    function updateEmojiFontSize(dimension) {
-      const gap = dimension > 12 ? 2 : 5;
-      emojiGridEl.style.gap = `${gap}px`;
-      const gridWidth = emojiGridEl.clientWidth;
-      if (gridWidth <= 0) return;
-      const cellSize = (gridWidth - gap * (dimension - 1)) / dimension;
-      const fontSize = Math.max(8, Math.floor(cellSize * 0.6));
-      emojiGridEl.style.fontSize = `${fontSize}px`;
-    }
-
-    function nextEmojiRound() {
-      const dimension = emojiRound + 1;
-      const totalCells = dimension * dimension;
-      emojiCurrentMaxTime = getEmojiRoundTime(emojiRound);
-
-      emojiRoundEl.textContent = emojiRound;
-      emojiGridSizeEl.textContent = `${dimension}×${dimension}`;
-      emojiGridEl.innerHTML = "";
-      emojiGridEl.style.gridTemplateColumns = `repeat(${dimension}, 1fr)`;
-      emojiGridEl.style.gridTemplateRows = `repeat(${dimension}, 1fr)`;
-      updateEmojiFontSize(dimension);
-
-      const [commonEmoji, oddEmoji] = pickEmojiPair();
-      emojiOddIndex = Math.floor(Math.random() * totalCells);
-
-      for (let i = 0; i < totalCells; i++) {
-        const cell = document.createElement("button");
-        cell.className = "emoji-cell";
-        cell.type = "button";
-        cell.textContent = i === emojiOddIndex ? oddEmoji : commonEmoji;
-        cell.style.fontSize = "inherit";
-        cell.dataset.index = i;
-        cell.addEventListener("click", handleEmojiClick);
-        emojiGridEl.appendChild(cell);
-      }
-
-      startEmojiTimer(emojiCurrentMaxTime);
-    }
-
-    function startEmojiTimer(duration) {
-      clearInterval(emojiTimerId);
-      emojiEndTime = performance.now() + duration;
-      updateEmojiTimerUI(duration);
-
-      emojiTimerId = setInterval(() => {
-        const remaining = Math.max(0, emojiEndTime - performance.now());
-        emojiRemainingPaused = remaining;
-        updateEmojiTimerUI(remaining);
-
-        if (remaining <= 0) {
-          endEmojiGame("⏰ Time's up!", null);
-        }
-      }, 40);
-    }
-
-    function stopEmojiTimer() {
-      if (emojiTimerId) {
-        clearInterval(emojiTimerId);
-        emojiTimerId = null;
-        emojiRemainingPaused = Math.max(0, emojiEndTime - performance.now());
-      }
-    }
-
-    function resumeEmojiTimer() {
-      if (isEmojiPlaying && emojiRemainingPaused > 0) {
-        startEmojiTimer(emojiRemainingPaused);
-      }
-    }
-
-    function updateEmojiTimerUI(remaining) {
-      const pct = Math.min(100, (remaining / emojiCurrentMaxTime) * 100);
-      emojiTimerBarEl.style.width = `${pct}%`;
-      emojiTimeTextEl.textContent = (remaining / 1000).toFixed(2).replace(/\.00$/, ".0");
-
-      if (pct > 50) {
-        emojiTimerBarEl.style.background = "linear-gradient(90deg, #4ade80, #2dd4bf)";
-      } else if (pct > 25) {
-        emojiTimerBarEl.style.background = "linear-gradient(90deg, #facc15, #fb923c)";
-      } else {
-        emojiTimerBarEl.style.background = "linear-gradient(90deg, #fb7185, #f43f5e)";
-      }
-    }
-
-    function handleEmojiClick(e) {
-      if (!isEmojiPlaying) return;
-      const clickedIndex = Number(e.currentTarget.dataset.index);
-      clearInterval(emojiTimerId);
-
-      if (clickedIndex === emojiOddIndex) {
-        e.currentTarget.classList.add("correct");
-        isEmojiPlaying = false;
-        triggerConfetti(14);
-        setTimeout(() => {
-          emojiRound++;
-          isEmojiPlaying = true;
-          nextEmojiRound();
-        }, 280);
-      } else {
-        endEmojiGame("Oops! Wrong emoji!", e.currentTarget);
-      }
-    }
-
-    function endEmojiGame(reason, wrongCell) {
-      isEmojiPlaying = false;
-      clearInterval(emojiTimerId);
-
-      const score = emojiRound - 1;
-      if (score > emojiBest) {
-        emojiBest = score;
-        localStorage.setItem(STORAGE_KEYS.emoji, emojiBest);
-        emojiBestEl.textContent = emojiBest;
-        updateHomeBestScores();
-      }
-
-      const cells = emojiGridEl.querySelectorAll(".emoji-cell");
-      if (wrongCell) wrongCell.classList.add("wrong");
-      if (cells[emojiOddIndex]) cells[emojiOddIndex].classList.add("correct");
-
-      setTimeout(() => {
-        emojiOverlayTitleEl.textContent = score >= 3 ? "Awesome Try! 🎉" : "Good Try! 😊";
-        emojiOverlayMsgEl.innerHTML = `${reason} You reached a <b>${emojiRound + 1}×${emojiRound + 1}</b> grid and cleared <b>${score}</b> round${score === 1 ? "" : "s"}. Best: <b>${emojiBest}</b>.`;
-        emojiStartBtn.textContent = "Play Again! 🔄";
-        emojiOverlayEl.classList.remove("hidden");
-      }, 650);
-    }
-
-    emojiStartBtn.addEventListener("click", startEmojiGame);
-
-    // =========================================================================
-    // GAME 2: QUICK MATH (Operator Toggles: + - × ÷, Default + & -)
-    // =========================================================================
-    const mathStreakEl = document.getElementById("math-streak");
-    const mathBestEl = document.getElementById("math-best");
-    const mathCardEl = document.getElementById("math-card");
-    const mathRuleHintEl = document.getElementById("math-rule-hint");
-    const mathProblemEl = document.getElementById("math-problem");
-    const mathInputEl = document.getElementById("math-input");
-    const mathSubmitBtn = document.getElementById("math-submit-btn");
-    const mathFeedbackEl = document.getElementById("math-feedback");
-    const mathOverlayEl = document.getElementById("math-overlay");
-    const mathOverlayTitleEl = document.getElementById("math-overlay-title");
-    const mathOverlayMsgEl = document.getElementById("math-overlay-message");
-    const mathStartBtn = document.getElementById("math-start-btn");
-    const opButtons = document.querySelectorAll("#math-operator-toggles .op-chip");
-
-    let selectedOperators = new Set(["+", "-"]);
-    let mathStreak = 0;
-    let mathBest = Number(localStorage.getItem(STORAGE_KEYS.math)) || 0;
-    let mathA = 0;
-    let mathB = 0;
-    let mathOp = "+";
-    let mathAnswer = 0;
-    let isMathPlaying = false;
-    let isMathTransitioning = false;
-
-    mathBestEl.textContent = mathBest;
-
-    opButtons.forEach(btn => {
-      btn.addEventListener("click", () => {
-        const op = btn.dataset.op;
-        if (selectedOperators.has(op)) {
-          // Prevent unselecting the very last operator
-          if (selectedOperators.size === 1) {
-            btn.classList.add("animate-shake");
-            setTimeout(() => btn.classList.remove("animate-shake"), 350);
-            return;
-          }
-          selectedOperators.delete(op);
-          btn.classList.remove("selected");
-        } else {
-          selectedOperators.add(op);
-          btn.classList.add("selected");
-        }
-
-        // If actively playing, update current problem immediately to match new selection
-        if (isMathPlaying && !isMathTransitioning) {
-          generateMathProblem();
-        }
-      });
-    });
-
-    function startMathGame() {
-      mathStreak = 0;
-      mathStreakEl.textContent = mathStreak;
-      mathFeedbackEl.textContent = "";
-      isMathPlaying = true;
-      isMathTransitioning = false;
-      mathOverlayEl.classList.add("hidden");
-      generateMathProblem();
-    }
-
-    function generateMathProblem() {
-      const opsArray = Array.from(selectedOperators);
-      mathOp = opsArray[Math.floor(Math.random() * opsArray.length)];
-
-      if (mathOp === "+") {
-        mathA = Math.floor(Math.random() * 20) + 1;
-        mathB = Math.floor(Math.random() * 20) + 1;
-        mathAnswer = mathA + mathB;
-        mathRuleHintEl.textContent = "➕ Addition (numbers 1–20)";
-      } else if (mathOp === "-") {
-        const n1 = Math.floor(Math.random() * 20) + 1;
-        const n2 = Math.floor(Math.random() * 20) + 1;
-        mathA = Math.max(n1, n2);
-        mathB = Math.min(n1, n2);
-        mathAnswer = mathA - mathB;
-        mathRuleHintEl.textContent = "➖ Subtraction (numbers 1–20)";
-      } else if (mathOp === "×") {
-        mathA = Math.floor(Math.random() * 10) + 1;
-        mathB = Math.floor(Math.random() * 10) + 1;
-        mathAnswer = mathA * mathB;
-        mathRuleHintEl.textContent = "✖️ Multiplication (numbers 1–10)";
-      } else if (mathOp === "÷") {
-        // Dividend and divisor both between 1 and 20, exact integer quotient
-        mathB = Math.floor(Math.random() * 20) + 1;
-        const maxQuotient = Math.floor(20 / mathB);
-        mathAnswer = Math.floor(Math.random() * maxQuotient) + 1;
-        mathA = mathB * mathAnswer;
-        mathRuleHintEl.textContent = "➗ Division (1–20, whole numbers!)";
-      }
-
-      const displayOp = mathOp === "-" ? "−" : mathOp;
-      mathProblemEl.textContent = `${mathA} ${displayOp} ${mathB} = ?`;
-      mathInputEl.value = "";
-      mathInputEl.focus();
-    }
-
-    function submitMathAnswer() {
-      if (!isMathPlaying || isMathTransitioning) return;
-
-      const raw = mathInputEl.value.trim();
-      if (raw === "") return;
-
-      const userAns = Number(raw);
-      isMathTransitioning = true;
-      const displayOp = mathOp === "-" ? "−" : mathOp;
-
-      if (userAns === mathAnswer) {
-        mathStreak++;
-        mathStreakEl.textContent = mathStreak;
-        if (mathStreak > mathBest) {
-          mathBest = mathStreak;
-          localStorage.setItem(STORAGE_KEYS.math, mathBest);
-          mathBestEl.textContent = mathBest;
-          updateHomeBestScores();
-        }
-
-        mathCardEl.classList.remove("border-emerald-300");
-        mathCardEl.classList.add("border-emerald-500", "bg-emerald-50", "animate-pop");
-        mathFeedbackEl.className = "h-7 text-base font-extrabold text-center text-emerald-600";
-        const praises = ["Awesome!", "Super!", "You got it!", "Brilliant!", "Way to go!"];
-        const praise = praises[Math.floor(Math.random() * praises.length)];
-        mathFeedbackEl.textContent = `🌟 ${praise} ${mathA} ${displayOp} ${mathB} = ${mathAnswer}`;
-
-        if (mathStreak % 5 === 0) triggerConfetti(22);
-
-        setTimeout(() => {
-          mathCardEl.classList.remove("border-emerald-500", "bg-emerald-50", "animate-pop");
-          mathCardEl.classList.add("border-emerald-300");
-          mathFeedbackEl.textContent = "";
-          isMathTransitioning = false;
-          generateMathProblem();
-        }, 380);
-      } else {
-        isMathPlaying = false;
-        mathCardEl.classList.remove("border-emerald-300");
-        mathCardEl.classList.add("border-rose-400", "bg-rose-50", "animate-shake");
-        mathFeedbackEl.className = "h-7 text-base font-extrabold text-center text-rose-600";
-        mathFeedbackEl.textContent = `Oops! ${mathA} ${displayOp} ${mathB} = ${mathAnswer}`;
-
-        setTimeout(() => {
-          mathCardEl.classList.remove("border-rose-400", "bg-rose-50", "animate-shake");
-          mathCardEl.classList.add("border-emerald-300");
-          mathOverlayTitleEl.textContent = mathStreak >= 5 ? "Super Streak! 🎉" : "Good Try! 😊";
-          mathOverlayMsgEl.innerHTML = `The answer was <b>${mathAnswer}</b> (${mathA} ${displayOp} ${mathB}).<br>Your streak: <b>${mathStreak}</b> • Best: <b>${mathBest}</b>.`;
-          mathStartBtn.textContent = "Play Again! 🔄";
-          mathOverlayEl.classList.remove("hidden");
-          isMathTransitioning = false;
-        }, 900);
-      }
-    }
-
-    mathSubmitBtn.addEventListener("click", submitMathAnswer);
-    mathInputEl.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") {
-        submitMathAnswer();
-      }
-    });
-    mathStartBtn.addEventListener("click", startMathGame);
-
-    // =========================================================================
-    // GAME 3: MEMORY FLIP (Starts at 2x2 with 1 mistake, +2 mistakes per round!)
-    // =========================================================================
-    const MEMORY_EMOJIS = [
-      "🐶","🐱","🐭","🐹","🐰","🦊","🐻","🐼","🐨","🐯","🦁","🐮","🐷","🐸","🐵",
-      "🦄","🐝","🐛","🦋","🐌","🐞","🐢","🐍","🐙","🦑","🐬","🐳","🦈","🦩","🐧",
-      "🍎","🍐","🍊","🍋","🍌","🍉","🍇","🍓","🫐","🍒","🍑","🥭","🍍","🥥","🥝",
-      "🥑","🥦","🌽","🥕","🍕","🍔","🍟","🌭","🍩","🍪","🎂","🍰","🧁","🍫","🍦",
-      "⚽","🏀","🏈","⚾","🎾","🏐","🎱","🏓","🏸","🎯","🎮","🎲","🎸","🎹","🎺",
-      "🚗","🚕","🚌","🚑","🚒","✈️","🚀","🛸","⛵","🚁","🚲","⏰","💡","🔑","💎",
-      "🔥","💧","🌈","☀️","🌙","⚡","❄️","🌸","🌺","🌻","🌴","🍄","🌵","🍀","🎃"
-    ];
-
-    const memoryGridEl = document.getElementById("memory-grid");
-    const memoryRoundEl = document.getElementById("memory-round");
-    const memoryGridSizeEl = document.getElementById("memory-grid-size");
-    const memoryMistakesEl = document.getElementById("memory-mistakes");
-    const memoryHeartsBarEl = document.getElementById("memory-hearts-bar");
-    const memoryBestEl = document.getElementById("memory-best");
-    const memoryOverlayEl = document.getElementById("memory-overlay");
-    const memoryOverlayTitleEl = document.getElementById("memory-overlay-title");
-    const memoryOverlayMsgEl = document.getElementById("memory-overlay-message");
-    const memoryStartBtn = document.getElementById("memory-start-btn");
-
-    let memoryRound = 1;
-    let memoryBest = Number(localStorage.getItem(STORAGE_KEYS.memory)) || 0;
-    let memoryMistakesUsed = 0;
-    let memoryMistakesAllowed = 1;
-    let memoryMatchedPairs = 0;
-    let memoryTotalPairs = 0;
-    let memoryTotalPairsSession = 0;
-    let memoryFlippedCards = [];
-    let isMemoryLocked = false;
-    let isMemoryPlaying = false;
-
-    memoryBestEl.textContent = memoryBest;
-
-    function shuffle(array) {
-      const arr = [...array];
-      for (let i = arr.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [arr[i], arr[j]] = [arr[j], arr[i]];
-      }
-      return arr;
-    }
-
-    function startMemoryGame() {
-      memoryRound = 1;
-      memoryTotalPairsSession = 0;
-      isMemoryPlaying = true;
-      memoryOverlayEl.classList.add("hidden");
-      nextMemoryRound();
-    }
-
-    function updateMemoryFontSize(dimension) {
-      const gap = dimension > 8 ? 3 : 6;
-      memoryGridEl.style.gap = `${gap}px`;
-      const gridWidth = memoryGridEl.clientWidth;
-      if (gridWidth <= 0) return;
-      const cellSize = (gridWidth - gap * (dimension - 1)) / dimension;
-      const fontSize = Math.max(10, Math.floor(cellSize * 0.52));
-      memoryGridEl.style.fontSize = `${fontSize}px`;
-    }
-
-    function nextMemoryRound() {
-      const dimension = memoryRound + 1; // Round 1: 2x2, Round 2: 3x3, Round 3: 4x4...
-      const totalCells = dimension * dimension;
-      const hasWild = totalCells % 2 === 1;
-      memoryTotalPairs = Math.floor(totalCells / 2);
-      memoryMatchedPairs = 0;
-      memoryMistakesUsed = 0;
-      // Round 1: 1 mistake, Round 2: 3 mistakes, Round 3: 5 mistakes (+2 each round!)
-      memoryMistakesAllowed = 1 + (memoryRound - 1) * 2;
-      memoryFlippedCards = [];
-      isMemoryLocked = false;
-
-      memoryRoundEl.textContent = memoryRound;
-      memoryGridSizeEl.textContent = `${dimension}×${dimension}`;
-      updateMemoryMistakesUI();
-
-      let emojiPool = shuffle(MEMORY_EMOJIS);
-      while (emojiPool.length < memoryTotalPairs) {
-        emojiPool = emojiPool.concat(shuffle(MEMORY_EMOJIS));
-      }
-      const chosen = emojiPool.slice(0, memoryTotalPairs);
-      let deck = shuffle([...chosen, ...chosen]);
-
-      const wildIndex = hasWild ? Math.floor(totalCells / 2) : -1;
-      if (hasWild) {
-        deck.splice(wildIndex, 0, "⭐");
-      }
-
-      memoryGridEl.innerHTML = "";
-      memoryGridEl.style.gridTemplateColumns = `repeat(${dimension}, 1fr)`;
-      memoryGridEl.style.gridTemplateRows = `repeat(${dimension}, 1fr)`;
-      updateMemoryFontSize(dimension);
-
-      deck.forEach((symbol, index) => {
-        const isWild = index === wildIndex;
-        const card = document.createElement("button");
-        card.type = "button";
-        card.className = isWild ? "memory-card flipped matched wild" : "memory-card";
-        card.dataset.symbol = symbol;
-        card.dataset.index = index;
-        card.style.fontSize = "inherit";
-
-        card.innerHTML = `
-          <div class="memory-card-inner">
-            <div class="memory-card-front" style="font-size: 0.6em;">?</div>
-            <div class="memory-card-back">${symbol}</div>
-          </div>
-        `;
-
-        if (!isWild) {
-          card.addEventListener("click", handleMemoryCardClick);
-        }
-
-        memoryGridEl.appendChild(card);
-      });
-    }
-
-    function updateMemoryMistakesUI() {
-      const remaining = Math.max(0, memoryMistakesAllowed - memoryMistakesUsed);
-      memoryMistakesEl.textContent = `${remaining} / ${memoryMistakesAllowed}`;
-
-      if (remaining === 0) {
-        memoryMistakesEl.className = "font-display text-xl font-bold text-rose-500 tabular-nums";
-      } else {
-        memoryMistakesEl.className = "font-display text-xl font-bold text-pink-600 tabular-nums";
-      }
-
-      // Render heart icons (cap visual hearts at 12 to keep tidy on very high rounds)
-      const maxIcons = 12;
-      if (memoryMistakesAllowed <= maxIcons) {
-        let html = `<span class="text-xs font-extrabold text-purple-700 mr-1">Chances:</span>`;
-        for (let i = 0; i < memoryMistakesAllowed; i++) {
-          html += `<span class="text-base leading-none">${i < remaining ? "💖" : "🤍"}</span>`;
-        }
-        memoryHeartsBarEl.innerHTML = html;
-      } else {
-        memoryHeartsBarEl.innerHTML = `<span class="text-xs font-extrabold text-purple-700">💖 ${remaining} of ${memoryMistakesAllowed} mistakes left!</span>`;
-      }
-    }
-
-    function handleMemoryCardClick(e) {
-      if (!isMemoryPlaying || isMemoryLocked) return;
-      const card = e.currentTarget;
-      if (card.classList.contains("flipped") || card.classList.contains("matched")) return;
-
-      card.classList.add("flipped");
-      memoryFlippedCards.push(card);
-
-      if (memoryFlippedCards.length === 2) {
-        isMemoryLocked = true;
-        const [card1, card2] = memoryFlippedCards;
-
-        if (card1.dataset.symbol === card2.dataset.symbol) {
-          // Match!
-          setTimeout(() => {
-            card1.classList.add("matched");
-            card2.classList.add("matched");
-            memoryMatchedPairs++;
-            memoryTotalPairsSession++;
-            memoryFlippedCards = [];
-            isMemoryLocked = false;
-
-            if (memoryMatchedPairs === memoryTotalPairs) {
-              const clearedRound = memoryRound;
-              if (clearedRound > memoryBest) {
-                memoryBest = clearedRound;
-                localStorage.setItem(STORAGE_KEYS.memory, memoryBest);
-                memoryBestEl.textContent = memoryBest;
-                updateHomeBestScores();
-              }
-
-              triggerConfetti(28);
-              isMemoryLocked = true;
-              setTimeout(() => {
-                memoryRound++;
-                nextMemoryRound();
-              }, 700);
-            }
-          }, 260);
-        } else {
-          // Mismatch!
-          memoryMistakesUsed++;
-          updateMemoryMistakesUI();
-          card1.classList.add("mismatch");
-          card2.classList.add("mismatch");
-
-          if (memoryMistakesUsed > memoryMistakesAllowed) {
-            isMemoryPlaying = false;
-            setTimeout(() => {
-              const roundsCleared = memoryRound - 1;
-              if (roundsCleared > memoryBest) {
-                memoryBest = roundsCleared;
-                localStorage.setItem(STORAGE_KEYS.memory, memoryBest);
-                memoryBestEl.textContent = memoryBest;
-                updateHomeBestScores();
-              }
-              memoryOverlayTitleEl.textContent = roundsCleared >= 2 ? "Great Memory! 🎉" : "Good Try! 😊";
-              memoryOverlayMsgEl.innerHTML = `Out of mistakes! You reached Round <b>${memoryRound}</b> (${memoryRound + 1}×${memoryRound + 1}), matched <b>${memoryTotalPairsSession}</b> total pair${memoryTotalPairsSession === 1 ? "" : "s"}, and your best is <b>${memoryBest}</b> round${memoryBest === 1 ? "" : "s"} cleared.`;
-              memoryStartBtn.textContent = "Play Again! 🔄";
-              memoryOverlayEl.classList.remove("hidden");
-            }, 650);
-          } else {
-            setTimeout(() => {
-              card1.classList.remove("flipped", "mismatch");
-              card2.classList.remove("flipped", "mismatch");
-              memoryFlippedCards = [];
-              isMemoryLocked = false;
-            }, 720);
-          }
+      } else if (tabName === "spelling") {
+        if (isSpellingPlaying) {
+          setTimeout(() => spellingInputEl.focus(), 50);
         }
       }
     }
 
     memoryStartBtn.addEventListener("click", startMemoryGame);
+
+    // =========================================================================
+    // GAME 4: ANIMAL SPELLING (Easy / Medium / Hard with progressive hints)
+    // =========================================================================
+    const SPELLING_WORDS = {
+      easy: [
+        { word: "CAT", emoji: "🐱", clue: "I say meow and love naps!" },
+        { word: "DOG", emoji: "🐶", clue: "I bark and wag my tail!" },
+        { word: "PIG", emoji: "🐷", clue: "I am pink and say oink!" },
+        { word: "COW", emoji: "🐮", clue: "I say moo and give milk!" },
+        { word: "FOX", emoji: "🦊", clue: "I have a big fluffy orange tail!" },
+        { word: "OWL", emoji: "🦉", clue: "I hoot at night and can fly!" },
+        { word: "BEE", emoji: "🐝", clue: "I buzz and make sweet honey!" },
+        { word: "ANT", emoji: "🐜", clue: "I am tiny and live in a hill!" },
+        { word: "DUCK", emoji: "🦆", clue: "I say quack and swim in ponds!" },
+        { word: "FROG", emoji: "🐸", clue: "I am green and love to hop!" },
+        { word: "BEAR", emoji: "🐻", clue: "I am big, furry, and love berries!" },
+        { word: "LION", emoji: "🦁", clue: "I am the king of the jungle!" },
+        { word: "DEER", emoji: "🦌", clue: "I live in the forest and jump high!" },
+        { word: "WOLF", emoji: "🐺", clue: "I howl at the bright moon!" },
+        { word: "GOAT", emoji: "🐐", clue: "I have horns and climb rocks!" },
+        { word: "CRAB", emoji: "🦀", clue: "I walk sideways on the beach!" },
+        { word: "FISH", emoji: "🐟", clue: "I have fins and swim underwater!" },
+        { word: "SEAL", emoji: "🦭", clue: "I clap my flippers in the ocean!" }
+      ],
+      medium: [
+        { word: "TIGER", emoji: "🐯", clue: "I am a big orange cat with black stripes!" },
+        { word: "ZEBRA", emoji: "🦓", clue: "I look like a horse with black and white stripes!" },
+        { word: "HORSE", emoji: "🐴", clue: "I gallop fast and say neigh!" },
+        { word: "SHEEP", emoji: "🐑", clue: "I am fluffy, woolly, and say baa!" },
+        { word: "PANDA", emoji: "🐼", clue: "I am black and white and love bamboo!" },
+        { word: "KOALA", emoji: "🐨", clue: "I hug eucalyptus trees in Australia!" },
+        { word: "WHALE", emoji: "🐳", clue: "I am the biggest animal in the ocean!" },
+        { word: "SHARK", emoji: "🦈", clue: "I have a big fin and sharp teeth!" },
+        { word: "EAGLE", emoji: "🦅", clue: "I am a strong bird that soars high!" },
+        { word: "SNAKE", emoji: "🐍", clue: "I have no legs and slither on the ground!" },
+        { word: "MOUSE", emoji: "🐭", clue: "I am very small and squeak for cheese!" },
+        { word: "CAMEL", emoji: "🐫", clue: "I have humps and live in the desert!" },
+        { word: "LLAMA", emoji: "🦙", clue: "I have a long neck and soft woolly fur!" },
+        { word: "SLOTH", emoji: "🦥", clue: "I move very slowly and hang in trees!" },
+        { word: "OTTER", emoji: "🦦", clue: "I float on my back in the river!" },
+        { word: "MONKEY", emoji: "🐵", clue: "I swing from trees and love bananas!" },
+        { word: "TURTLE", emoji: "🐢", clue: "I carry a hard shell on my back!" },
+        { word: "RABBIT", emoji: "🐰", clue: "I have long ears and love carrots!" },
+        { word: "PARROT", emoji: "🦜", clue: "I am colorful and can repeat words!" },
+        { word: "SPIDER", emoji: "🕷️", clue: "I have eight legs and spin webs!" }
+      ],
+      hard: [
+        { word: "GIRAFFE", emoji: "🦒", clue: "I have a super long neck to eat tall leaves!" },
+        { word: "DOLPHIN", emoji: "🐬", clue: "I am smart, friendly, and jump out of waves!" },
+        { word: "PENGUIN", emoji: "🐧", clue: "I wear a tuxedo and waddle on the ice!" },
+        { word: "OCTOPUS", emoji: "🐙", clue: "I live in the sea and have eight arms!" },
+        { word: "GORILLA", emoji: "🦍", clue: "I am a huge, strong ape who lives in the jungle!" },
+        { word: "ELEPHANT", emoji: "🐘", clue: "I am giant, gray, and have a long trunk!" },
+        { word: "KANGAROO", emoji: "🦘", clue: "I bounce high and carry babies in a pouch!" },
+        { word: "SQUIRREL", emoji: "🐿️", clue: "I have a bushy tail and hide acorns!" },
+        { word: "HEDGEHOG", emoji: "🦔", clue: "I am tiny and covered in spiky quills!" },
+        { word: "FLAMINGO", emoji: "🦩", clue: "I am a bright pink bird who stands on one leg!" },
+        { word: "CROCODILE", emoji: "🐊", clue: "I have scaly green skin and a big snappy jaw!" },
+        { word: "BUTTERFLY", emoji: "🦋", clue: "I start as a caterpillar and grow pretty wings!" },
+        { word: "RHINOCEROS", emoji: "🦏", clue: "I am very heavy with a big horn on my nose!" },
+        { word: "CHAMELEON", emoji: "🦎", clue: "I am a lizard that can change colors!" }
+      ]
+    };
+
+    const spellingStreakEl = document.getElementById("spelling-streak");
+    const spellingTierEl = document.getElementById("spelling-tier");
+    const spellingBestEl = document.getElementById("spelling-best");
+    const spellingCardEl = document.getElementById("spelling-card");
+    const spellingEmojiEl = document.getElementById("spelling-emoji");
+    const spellingClueEl = document.getElementById("spelling-clue");
+    const spellingSlotsEl = document.getElementById("spelling-slots");
+    const spellingInputEl = document.getElementById("spelling-input");
+    const spellingHintBtn = document.getElementById("spelling-hint-btn");
+    const spellingSubmitBtn = document.getElementById("spelling-submit-btn");
+    const spellingFeedbackEl = document.getElementById("spelling-feedback");
+    const spellingOverlayEl = document.getElementById("spelling-overlay");
+    const spellingOverlayTitleEl = document.getElementById("spelling-overlay-title");
+    const spellingOverlayMsgEl = document.getElementById("spelling-overlay-message");
+    const spellingStartBtn = document.getElementById("spelling-start-btn");
+
+    let spellingStreak = 0;
+    let spellingBest = Number(localStorage.getItem(STORAGE_KEYS.spelling)) || 0;
+    let spellingCurrent = null;
+    let spellingCurrentTier = "easy";
+    let spellingHintIndices = new Set();
+    let spellingPools = { easy: [], medium: [], hard: [] };
+    let isSpellingPlaying = false;
+    let isSpellingTransitioning = false;
+
+    spellingBestEl.textContent = spellingBest;
+
+    function refillSpellingPool(tier) {
+      spellingPools[tier] = shuffle(SPELLING_WORDS[tier]);
+    }
+
+    function getSpellingTierForStreak(streak) {
+      if (streak < 4) return "easy";
+      if (streak < 9) return "medium";
+      return "hard";
+    }
+
+    function startSpellingGame() {
+      spellingStreak = 0;
+      spellingStreakEl.textContent = spellingStreak;
+      spellingFeedbackEl.textContent = "";
+      refillSpellingPool("easy");
+      refillSpellingPool("medium");
+      refillSpellingPool("hard");
+      isSpellingPlaying = true;
+      isSpellingTransitioning = false;
+      spellingOverlayEl.classList.add("hidden");
+      nextSpellingRound();
+    }
+
+    function nextSpellingRound() {
+      spellingCurrentTier = getSpellingTierForStreak(spellingStreak);
+      if (spellingPools[spellingCurrentTier].length === 0) {
+        refillSpellingPool(spellingCurrentTier);
+      }
+
+      spellingCurrent = spellingPools[spellingCurrentTier].pop();
+      spellingHintIndices = new Set();
+
+      // Update Tier Badge
+      if (spellingCurrentTier === "easy") {
+        spellingTierEl.textContent = "Easy";
+        spellingTierEl.className = "font-display text-xl font-bold text-emerald-600";
+      } else if (spellingCurrentTier === "medium") {
+        spellingTierEl.textContent = "Medium";
+        spellingTierEl.className = "font-display text-xl font-bold text-amber-600";
+      } else {
+        spellingTierEl.textContent = "Hard";
+        spellingTierEl.className = "font-display text-xl font-bold text-rose-600";
+      }
+
+      spellingEmojiEl.textContent = spellingCurrent.emoji;
+      spellingInputEl.value = "";
+      spellingInputEl.maxLength = spellingCurrent.word.length;
+      spellingFeedbackEl.textContent = "";
+
+      // Progressive automatic hints
+      if (spellingCurrentTier === "easy") {
+        spellingClueEl.classList.add("hidden");
+        spellingClueEl.textContent = "";
+      } else if (spellingCurrentTier === "medium") {
+        spellingClueEl.textContent = `Clue: ${spellingCurrent.clue}`;
+        spellingClueEl.classList.remove("hidden");
+      } else {
+        // Hard: show clue AND pre-fill 1 to 2 starter letters right away
+        spellingClueEl.textContent = `Clue: ${spellingCurrent.clue}`;
+        spellingClueEl.classList.remove("hidden");
+        const starterCount = spellingCurrent.word.length >= 9 ? 2 : 1;
+        revealRandomLetters(starterCount);
+      }
+
+      renderSpellingSlots("");
+      setTimeout(() => spellingInputEl.focus(), 40);
+    }
+
+    function revealRandomLetters(count = 1) {
+      if (!spellingCurrent) return false;
+      const word = spellingCurrent.word;
+      const candidates = [];
+      for (let i = 0; i < word.length; i++) {
+        if (!spellingHintIndices.has(i)) candidates.push(i);
+      }
+      if (candidates.length === 0) return false;
+
+      let revealed = false;
+      for (let n = 0; n < count && candidates.length > 0; n++) {
+        const pickPos = Math.floor(Math.random() * candidates.length);
+        const idx = candidates.splice(pickPos, 1)[0];
+        spellingHintIndices.add(idx);
+        revealed = true;
+      }
+      return revealed;
+    }
+
+    function renderSpellingSlots(typedText, status = "") {
+      if (!spellingCurrent) return;
+      const word = spellingCurrent.word;
+      const cleanTyped = typedText.toUpperCase().replace(/[^A-Z]/g, "");
+      spellingSlotsEl.innerHTML = "";
+
+      for (let i = 0; i < word.length; i++) {
+        const slot = document.createElement("div");
+        slot.className = "letter-slot";
+
+        if (status === "correct") {
+          slot.textContent = word[i];
+          slot.classList.add("correct");
+        } else if (status === "wrong") {
+          slot.textContent = word[i];
+          slot.classList.add("wrong");
+        } else if (cleanTyped[i]) {
+          slot.textContent = cleanTyped[i];
+          slot.classList.add("filled");
+        } else if (spellingHintIndices.has(i)) {
+          slot.textContent = word[i];
+          slot.classList.add("hinted");
+        } else {
+          slot.textContent = "_";
+        }
+
+        spellingSlotsEl.appendChild(slot);
+      }
+    }
+
+    function handleSpellingHint() {
+      if (!isSpellingPlaying || isSpellingTransitioning || !spellingCurrent) return;
+
+      // For Easy words, first hint reveals the clue!
+      if (spellingClueEl.classList.contains("hidden")) {
+        spellingClueEl.textContent = `Clue: ${spellingCurrent.clue}`;
+        spellingClueEl.classList.remove("hidden");
+        spellingFeedbackEl.className = "h-7 text-sm font-extrabold text-center text-amber-600";
+        spellingFeedbackEl.textContent = "💡 Clue revealed! Tap Hint again for a letter.";
+        spellingInputEl.focus();
+        return;
+      }
+
+      const revealed = revealRandomLetters(1);
+      renderSpellingSlots(spellingInputEl.value);
+      spellingFeedbackEl.className = "h-7 text-sm font-extrabold text-center text-emerald-600";
+      spellingFeedbackEl.textContent = revealed
+        ? "✨ Revealed a green hint letter!"
+        : "All letters are already hinted!";
+      spellingInputEl.focus();
+    }
+
+    function submitSpellingAnswer() {
+      if (!isSpellingPlaying || isSpellingTransitioning || !spellingCurrent) return;
+
+      const typed = spellingInputEl.value.trim().toUpperCase().replace(/[^A-Z]/g, "");
+      if (typed === "") return;
+
+      isSpellingTransitioning = true;
+      const target = spellingCurrent.word;
+
+      if (typed === target) {
+        spellingStreak++;
+        spellingStreakEl.textContent = spellingStreak;
+        if (spellingStreak > spellingBest) {
+          spellingBest = spellingStreak;
+          localStorage.setItem(STORAGE_KEYS.spelling, spellingBest);
+          spellingBestEl.textContent = spellingBest;
+          updateHomeBestScores();
+        }
+
+        renderSpellingSlots(target, "correct");
+        spellingCardEl.classList.remove("border-orange-300");
+        spellingCardEl.classList.add("border-emerald-400", "bg-emerald-50", "animate-pop");
+        spellingFeedbackEl.className = "h-7 text-base font-extrabold text-center text-emerald-600";
+        spellingFeedbackEl.textContent = `🌟 Awesome! It's spelled ${target}!`;
+        triggerConfetti(20);
+
+        setTimeout(() => {
+          spellingCardEl.classList.remove("border-emerald-400", "bg-emerald-50", "animate-pop");
+          spellingCardEl.classList.add("border-orange-300");
+          isSpellingTransitioning = false;
+          nextSpellingRound();
+        }, 700);
+      } else {
+        isSpellingPlaying = false;
+        renderSpellingSlots(target, "wrong");
+        spellingCardEl.classList.remove("border-orange-300");
+        spellingCardEl.classList.add("border-rose-400", "bg-rose-50", "animate-shake");
+        spellingFeedbackEl.className = "h-7 text-base font-extrabold text-center text-rose-600";
+        spellingFeedbackEl.textContent = `Good try! The spelling is ${target}.`;
+
+        setTimeout(() => {
+          spellingCardEl.classList.remove("border-rose-400", "bg-rose-50", "animate-shake");
+          spellingCardEl.classList.add("border-orange-300");
+          spellingOverlayTitleEl.textContent = spellingStreak >= 5 ? "Super Speller! 🎉" : "Good Try! 😊";
+          spellingOverlayMsgEl.innerHTML = `${spellingCurrent.emoji} The correct spelling was <b>${target}</b>.<br>Your streak: <b>${spellingStreak}</b> • Best: <b>${spellingBest}</b>.`;
+          spellingStartBtn.textContent = "Play Again! 🔄";
+          spellingOverlayEl.classList.remove("hidden");
+          isSpellingTransitioning = false;
+        }, 1050);
+      }
+    }
+
+    spellingInputEl.addEventListener("input", () => {
+      if (!isSpellingPlaying || isSpellingTransitioning) return;
+      renderSpellingSlots(spellingInputEl.value);
+    });
+
+    spellingInputEl.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        submitSpellingAnswer();
+      }
+    });
+
+    spellingHintBtn.addEventListener("click", handleSpellingHint);
+    spellingSubmitBtn.addEventListener("click", submitSpellingAnswer);
+    spellingStartBtn.addEventListener("click", startSpellingGame);
 
     // =========================================================================
     // GLOBAL RESIZE HANDLER & INIT
