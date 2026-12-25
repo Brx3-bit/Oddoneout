@@ -3,83 +3,49 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Odd Emoji Out</title>
+  <title>Arcade Hub — 3 Endless Games</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     * {
       box-sizing: border-box;
-      margin: 0;
-      padding: 0;
+      -webkit-tap-highlight-color: transparent;
     }
 
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       background-color: #0f172a;
       color: #f8fafc;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
       min-height: 100vh;
-      padding: 16px;
+      margin: 0;
       user-select: none;
     }
 
-    .container {
-      width: 100%;
-      max-width: 540px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
+    /* Custom animations for feedback */
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
     }
 
-    .header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background: #1e293b;
-      padding: 12px 18px;
-      border-radius: 12px;
-      font-size: 1.05rem;
-      font-weight: 600;
+    @keyframes pop {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+      100% { transform: scale(1); }
     }
 
-    .stat span {
-      color: #38bdf8;
-      font-variant-numeric: tabular-nums;
+    .animate-shake {
+      animation: shake 0.35s ease-in-out;
     }
 
-    .timer-wrapper {
-      width: 100%;
-      height: 10px;
-      background: #1e293b;
-      border-radius: 999px;
-      overflow: hidden;
+    .animate-pop {
+      animation: pop 0.25s ease-in-out;
     }
 
-    .timer-bar {
-      height: 100%;
-      width: 100%;
-      background: #22c55e;
-      transition: background-color 0.2s;
-    }
-
-    .grid-wrapper {
-      position: relative;
-      width: 100%;
-      aspect-ratio: 1 / 1;
-      background: #1e293b;
-      border-radius: 12px;
-      padding: 8px;
-    }
-
-    .grid {
-      display: grid;
-      gap: 4px;
-      width: 100%;
-      height: 100%;
-    }
-
-    .cell {
+    /* Odd Emoji Cell styling */
+    .emoji-cell {
       display: flex;
       align-items: center;
       justify-content: center;
@@ -94,101 +60,428 @@
       transition: transform 0.08s ease, background-color 0.15s ease;
     }
 
-    .cell:hover {
+    .emoji-cell:hover {
       background: #475569;
       transform: scale(1.06);
-      z-index: 1;
+      z-index: 2;
     }
 
-    .cell:active {
-      transform: scale(0.95);
+    .emoji-cell:active {
+      transform: scale(0.94);
     }
 
-    .cell.correct {
+    .emoji-cell.correct {
       background: #22c55e !important;
     }
 
-    .cell.wrong {
+    .emoji-cell.wrong {
       background: #ef4444 !important;
     }
 
-    .overlay {
+    /* 3D Card Flip CSS for Memory Game */
+    .memory-card {
+      perspective: 700px;
+      cursor: pointer;
+      min-width: 0;
+      min-height: 0;
+      background: transparent;
+      border: none;
+      padding: 0;
+    }
+
+    .memory-card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+      border-radius: 8px;
+    }
+
+    .memory-card.flipped .memory-card-inner,
+    .memory-card.matched .memory-card-inner {
+      transform: rotateY(180deg);
+    }
+
+    .memory-card-front,
+    .memory-card-back {
       position: absolute;
       inset: 0;
-      background: rgba(15, 23, 42, 0.9);
-      border-radius: 12px;
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
-      text-align: center;
-      padding: 24px;
-      gap: 16px;
-      z-index: 10;
-    }
-
-    .overlay.hidden {
-      display: none;
-    }
-
-    .overlay h1 {
-      font-size: 2rem;
-      color: #f8fafc;
-    }
-
-    .overlay p {
-      color: #cbd5e1;
-      font-size: 1.05rem;
-      line-height: 1.5;
-    }
-
-    .btn {
-      background: #38bdf8;
-      color: #0f172a;
-      border: none;
-      padding: 12px 28px;
-      font-size: 1.05rem;
-      font-weight: 700;
       border-radius: 8px;
-      cursor: pointer;
-      transition: background-color 0.15s ease, transform 0.1s ease;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      line-height: 1;
+      overflow: hidden;
     }
 
-    .btn:hover {
-      background: #7dd3fc;
-      transform: translateY(-1px);
+    .memory-card-front {
+      background: linear-gradient(145deg, #334155, #253347);
+      border: 1px solid #475569;
+      color: #64748b;
+      font-weight: 700;
+      transition: background 0.15s ease, border-color 0.15s ease;
     }
 
-    .btn:active {
-      transform: translateY(0);
+    .memory-card:not(.flipped):not(.matched):hover .memory-card-front {
+      background: linear-gradient(145deg, #3d4f69, #2d3d54);
+      border-color: #38bdf8;
+    }
+
+    .memory-card-back {
+      background: #1e293b;
+      border: 2px solid #38bdf8;
+      transform: rotateY(180deg);
+    }
+
+    .memory-card.matched .memory-card-back {
+      background: rgba(34, 197, 94, 0.2);
+      border-color: #22c55e;
+    }
+
+    .memory-card.wild .memory-card-back {
+      background: rgba(234, 179, 8, 0.18);
+      border-color: #eab308;
+    }
+
+    .memory-card.mismatch .memory-card-back {
+      background: rgba(239, 68, 68, 0.28);
+      border-color: #ef4444;
+    }
+
+    /* Hide number input spinners */
+    input[type="number"]::-webkit-outer-spin-button,
+    input[type="number"]::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+
+    .tab-btn.active {
+      background-color: #38bdf8;
+      color: #0f172a;
+      box-shadow: 0 2px 12px rgba(56, 189, 248, 0.35);
     }
   </style>
 </head>
-<body>
-  <div class="container">
-    <div class="header">
-      <div class="stat">Round: <span id="round">1</span></div>
-      <div class="stat">Grid: <span id="grid-size">2×2</span></div>
-      <div class="stat">Time: <span id="time-text">10.0</span>s</div>
-      <div class="stat">Best: <span id="best">0</span></div>
+<body class="flex flex-col min-h-screen">
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-30 bg-[#1e293b]/95 backdrop-blur border-b border-slate-700/70">
+    <div class="max-w-4xl mx-auto px-4 py-3 flex flex-col sm:flex-row items-center justify-between gap-3">
+      <button id="brand-home-btn" class="flex items-center gap-2.5 text-left group focus:outline-none">
+        <div class="w-9 h-9 rounded-xl bg-sky-500/20 border border-sky-400/40 flex items-center justify-center text-lg group-hover:scale-105 transition">
+          🕹️
+        </div>
+        <div>
+          <div class="font-extrabold tracking-tight text-slate-100 leading-none text-lg">Arcade Hub</div>
+          <div class="text-[11px] text-slate-400 font-medium mt-0.5">3 Endless Brain Games</div>
+        </div>
+      </button>
+
+      <!-- Navigation Tabs -->
+      <nav class="flex items-center gap-1.5 bg-[#0f172a] p-1 rounded-xl border border-slate-700/80 w-full sm:w-auto justify-center overflow-x-auto">
+        <button data-tab="home" class="tab-btn active px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:text-white transition whitespace-nowrap">
+          🏠 Hub
+        </button>
+        <button data-tab="emoji" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:text-white transition whitespace-nowrap">
+          👀 Odd Emoji
+        </button>
+        <button data-tab="math" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:text-white transition whitespace-nowrap">
+          ➕ Quick Math
+        </button>
+        <button data-tab="memory" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:text-white transition whitespace-nowrap">
+          🃏 Memory Flip
+        </button>
+      </nav>
     </div>
+  </header>
 
-    <div class="timer-wrapper">
-      <div class="timer-bar" id="timer-bar"></div>
-    </div>
+  <!-- Main Content -->
+  <main class="flex-1 w-full max-w-4xl mx-auto px-4 py-6 flex flex-col items-center justify-center">
 
-    <div class="grid-wrapper">
-      <div class="grid" id="grid"></div>
-
-      <div class="overlay" id="overlay">
-        <h1 id="overlay-title">Odd Emoji Out</h1>
-        <p id="overlay-message">Start at 2×2. Find the odd emoji within 10 seconds to advance—the grid grows by 1×1 every round until you fail.</p>
-        <button class="btn" id="start-btn">Start Game</button>
+    <!-- ==================== HOME / HUB VIEW ==================== -->
+    <section id="view-home" class="w-full space-y-6">
+      <div class="text-center space-y-2 py-2">
+        <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight">
+          Pick Your <span class="text-[#38bdf8]">Challenge</span>
+        </h1>
+        <p class="text-slate-400 text-sm sm:text-base max-w-lg mx-auto">
+          Three fast-paced endless games. Beat your personal bests saved right in your browser.
+        </p>
       </div>
-    </div>
-  </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <!-- Card 1: Odd Emoji Out -->
+        <div class="bg-[#1e293b] border border-slate-700/80 rounded-2xl p-5 flex flex-col justify-between gap-5 hover:border-[#38bdf8]/60 transition shadow-lg">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-3xl">👀</span>
+              <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-800 text-[#38bdf8] border border-slate-700">
+                Best: <span id="home-best-emoji">0</span>
+              </span>
+            </div>
+            <h2 class="text-xl font-bold text-slate-100">Odd Emoji Out</h2>
+            <p class="text-sm text-slate-400 leading-relaxed">
+              Spot the single different emoji within 10 seconds. Starts at 2×2 and grows by 1×1 every round forever.
+            </p>
+          </div>
+          <button data-tab="emoji" class="w-full py-2.5 rounded-xl bg-[#38bdf8] hover:bg-sky-300 text-[#0f172a] font-bold text-sm transition active:scale-[0.98]">
+            Play Odd Emoji →
+          </button>
+        </div>
+
+        <!-- Card 2: Quick Math -->
+        <div class="bg-[#1e293b] border border-slate-700/80 rounded-2xl p-5 flex flex-col justify-between gap-5 hover:border-[#38bdf8]/60 transition shadow-lg">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-3xl">➕</span>
+              <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-800 text-[#38bdf8] border border-slate-700">
+                Best: <span id="home-best-math">0</span>
+              </span>
+            </div>
+            <h2 class="text-xl font-bold text-slate-100">Quick Math</h2>
+            <p class="text-sm text-slate-400 leading-relaxed">
+              Add random pairs of numbers between 1 and 20. Keep your streak alive forever—one wrong answer ends the run.
+            </p>
+          </div>
+          <button data-tab="math" class="w-full py-2.5 rounded-xl bg-[#38bdf8] hover:bg-sky-300 text-[#0f172a] font-bold text-sm transition active:scale-[0.98]">
+            Play Quick Math →
+          </button>
+        </div>
+
+        <!-- Card 3: Memory Flip -->
+        <div class="bg-[#1e293b] border border-slate-700/80 rounded-2xl p-5 flex flex-col justify-between gap-5 hover:border-[#38bdf8]/60 transition shadow-lg">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-3xl">🃏</span>
+              <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-800 text-[#38bdf8] border border-slate-700">
+                Best: <span id="home-best-memory">0</span>
+              </span>
+            </div>
+            <h2 class="text-xl font-bold text-slate-100">Memory Flip</h2>
+            <p class="text-sm text-slate-400 leading-relaxed">
+              Flip cards to match pairs. Starts at 2×2 with 1 allowed mistake, growing +1 size and +1 mistake each round.
+            </p>
+          </div>
+          <button data-tab="memory" class="w-full py-2.5 rounded-xl bg-[#38bdf8] hover:bg-sky-300 text-[#0f172a] font-bold text-sm transition active:scale-[0.98]">
+            Play Memory Flip →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== GAME 1: ODD EMOJI OUT ==================== -->
+    <section id="view-emoji" class="hidden w-full max-w-[540px] flex flex-col gap-3.5">
+      <div class="bg-[#1e293b] border border-slate-700/80 rounded-xl px-4 py-3 grid grid-cols-4 gap-2 text-center shadow">
+        <div>
+          <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Round</div>
+          <div class="text-lg font-bold text-[#38bdf8] tabular-nums" id="emoji-round">1</div>
+        </div>
+        <div>
+          <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Grid</div>
+          <div class="text-lg font-bold text-[#38bdf8] tabular-nums" id="emoji-grid-size">2×2</div>
+        </div>
+        <div>
+          <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Time</div>
+          <div class="text-lg font-bold text-[#38bdf8] tabular-nums"><span id="emoji-time-text">10.0</span>s</div>
+        </div>
+        <div>
+          <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Best</div>
+          <div class="text-lg font-bold text-emerald-400 tabular-nums" id="emoji-best">0</div>
+        </div>
+      </div>
+
+      <div class="w-full h-2.5 bg-[#1e293b] rounded-full overflow-hidden border border-slate-700/60">
+        <div id="emoji-timer-bar" class="h-full w-full bg-emerald-500 transition-colors duration-200"></div>
+      </div>
+
+      <div class="relative w-full aspect-square bg-[#1e293b] border border-slate-700/80 rounded-2xl p-2 shadow-xl">
+        <div id="emoji-grid" class="grid w-full h-full gap-1"></div>
+
+        <!-- Overlay -->
+        <div id="emoji-overlay" class="absolute inset-0 bg-[#0f172a]/92 backdrop-blur-sm rounded-2xl flex flex-col items-center justify-center text-center p-6 gap-4 z-10">
+          <div class="text-4xl">👀</div>
+          <h2 id="emoji-overlay-title" class="text-2xl sm:text-3xl font-extrabold text-slate-100">Odd Emoji Out</h2>
+          <p id="emoji-overlay-message" class="text-slate-300 text-sm sm:text-base max-w-sm leading-relaxed">
+            Find the one different emoji before the 10-second timer runs out. Starts at 2×2 and grows by 1×1 each round forever.
+          </p>
+          <button id="emoji-start-btn" class="mt-1 px-7 py-3 rounded-xl bg-[#38bdf8] hover:bg-sky-300 text-[#0f172a] font-bold text-base transition active:scale-95 shadow-lg shadow-sky-500/20">
+            Start Game
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== GAME 2: QUICK MATH ==================== -->
+    <section id="view-math" class="hidden w-full max-w-[480px] flex flex-col gap-4">
+      <div class="bg-[#1e293b] border border-slate-700/80 rounded-xl px-5 py-3 flex items-center justify-around text-center shadow">
+        <div>
+          <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Streak</div>
+          <div class="text-2xl font-extrabold text-[#38bdf8] tabular-nums" id="math-streak">0</div>
+        </div>
+        <div class="h-8 w-px bg-slate-700"></div>
+        <div>
+          <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Best Streak</div>
+          <div class="text-2xl font-extrabold text-emerald-400 tabular-nums" id="math-best">0</div>
+        </div>
+      </div>
+
+      <div id="math-card" class="relative bg-[#1e293b] border-2 border-slate-700/80 rounded-2xl p-6 sm:p-8 flex flex-col items-center justify-center gap-6 shadow-xl transition-colors duration-200 min-h-[340px]">
+        <div class="text-xs font-semibold uppercase tracking-widest text-slate-400">Add the Numbers (1–20)</div>
+
+        <div id="math-problem" class="text-5xl sm:text-6xl font-extrabold tracking-tight text-slate-100 tabular-nums">
+          7 + 12 = ?
+        </div>
+
+        <div class="flex items-center gap-3 w-full max-w-xs">
+          <input
+            id="math-input"
+            type="number"
+            inputmode="numeric"
+            placeholder="?"
+            autocomplete="off"
+            class="flex-1 w-full bg-[#0f172a] border-2 border-slate-600 focus:border-[#38bdf8] rounded-xl px-4 py-3.5 text-center text-2xl font-bold text-slate-100 focus:outline-none transition"
+          />
+          <button
+            id="math-submit-btn"
+            type="button"
+            class="px-5 py-3.5 rounded-xl bg-[#38bdf8] hover:bg-sky-300 text-[#0f172a] font-bold text-base transition active:scale-95 shrink-0"
+          >
+            Submit
+          </button>
+        </div>
+
+        <div id="math-feedback" class="h-6 text-sm font-bold text-center"></div>
+
+        <!-- Overlay -->
+        <div id="math-overlay" class="absolute inset-0 bg-[#0f172a]/92 backdrop-blur-sm rounded-2xl flex flex-col items-center justify-center text-center p-6 gap-4 z-10">
+          <div class="text-4xl">➕</div>
+          <h2 id="math-overlay-title" class="text-2xl sm:text-3xl font-extrabold text-slate-100">Quick Math</h2>
+          <p id="math-overlay-message" class="text-slate-300 text-sm sm:text-base max-w-sm leading-relaxed">
+            Solve endless addition problems using numbers between 1 and 20. Press Enter or click Submit. One wrong answer ends your streak!
+          </p>
+          <button id="math-start-btn" class="mt-1 px-7 py-3 rounded-xl bg-[#38bdf8] hover:bg-sky-300 text-[#0f172a] font-bold text-base transition active:scale-95 shadow-lg shadow-sky-500/20">
+            Start Game
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== GAME 3: MEMORY FLIP ==================== -->
+    <section id="view-memory" class="hidden w-full max-w-[540px] flex flex-col gap-3.5">
+      <div class="bg-[#1e293b] border border-slate-700/80 rounded-xl px-4 py-3 grid grid-cols-4 gap-2 text-center shadow">
+        <div>
+          <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Round</div>
+          <div class="text-lg font-bold text-[#38bdf8] tabular-nums" id="memory-round">1</div>
+        </div>
+        <div>
+          <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Grid</div>
+          <div class="text-lg font-bold text-[#38bdf8] tabular-nums" id="memory-grid-size">2×2</div>
+        </div>
+        <div>
+          <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Mistakes</div>
+          <div class="text-lg font-bold text-amber-400 tabular-nums" id="memory-mistakes">0 / 1</div>
+        </div>
+        <div>
+          <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Best</div>
+          <div class="text-lg font-bold text-emerald-400 tabular-nums" id="memory-best">0</div>
+        </div>
+      </div>
+
+      <div class="relative w-full aspect-square bg-[#1e293b] border border-slate-700/80 rounded-2xl p-2 shadow-xl">
+        <div id="memory-grid" class="grid w-full h-full gap-1.5"></div>
+
+        <!-- Overlay -->
+        <div id="memory-overlay" class="absolute inset-0 bg-[#0f172a]/92 backdrop-blur-sm rounded-2xl flex flex-col items-center justify-center text-center p-6 gap-4 z-10">
+          <div class="text-4xl">🃏</div>
+          <h2 id="memory-overlay-title" class="text-2xl sm:text-3xl font-extrabold text-slate-100">Memory Flip</h2>
+          <p id="memory-overlay-message" class="text-slate-300 text-sm sm:text-base max-w-sm leading-relaxed">
+            Flip cards to find matching pairs. Starts at 2×2 with 1 mistake allowed. Each round adds +1 width, +1 height, and +1 allowed mistake. Odd grids include a free ⭐ Wild tile!
+          </p>
+          <button id="memory-start-btn" class="mt-1 px-7 py-3 rounded-xl bg-[#38bdf8] hover:bg-sky-300 text-[#0f172a] font-bold text-base transition active:scale-95 shadow-lg shadow-sky-500/20">
+            Start Game
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="py-4 text-center text-xs text-slate-500">
+    All best scores are saved automatically in your browser's localStorage.
+  </footer>
 
   <script>
+    // =========================================================================
+    // STORAGE & NAVIGATION HUB
+    // =========================================================================
+    const STORAGE_KEYS = {
+      emoji: "arcade_best_emoji",
+      math: "arcade_best_math",
+      memory: "arcade_best_memory"
+    };
+
+    const views = {
+      home: document.getElementById("view-home"),
+      emoji: document.getElementById("view-emoji"),
+      math: document.getElementById("view-math"),
+      memory: document.getElementById("view-memory")
+    };
+
+    const tabButtons = document.querySelectorAll(".tab-btn");
+
+    function updateHomeBestScores() {
+      document.getElementById("home-best-emoji").textContent = Number(localStorage.getItem(STORAGE_KEYS.emoji)) || 0;
+      document.getElementById("home-best-math").textContent = Number(localStorage.getItem(STORAGE_KEYS.math)) || 0;
+      document.getElementById("home-best-memory").textContent = Number(localStorage.getItem(STORAGE_KEYS.memory)) || 0;
+    }
+
+    function switchTab(tabName) {
+      // Stop Odd Emoji timer when leaving its tab
+      if (tabName !== "emoji") {
+        stopEmojiTimer();
+      }
+
+      Object.keys(views).forEach(key => {
+        views[key].classList.toggle("hidden", key !== tabName);
+      });
+
+      tabButtons.forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.tab === tabName);
+      });
+
+      if (tabName === "home") {
+        updateHomeBestScores();
+      } else if (tabName === "emoji") {
+        if (emojiGridEl.children.length > 0 && isEmojiPlaying) {
+          updateEmojiFontSize(emojiRound + 1);
+          resumeEmojiTimer();
+        }
+      } else if (tabName === "math") {
+        if (isMathPlaying) {
+          setTimeout(() => mathInputEl.focus(), 50);
+        }
+      } else if (tabName === "memory") {
+        if (memoryGridEl.children.length > 0) {
+          updateMemoryFontSize(memoryRound + 1);
+        }
+      }
+    }
+
+    document.querySelectorAll("[data-tab]").forEach(el => {
+      el.addEventListener("click", () => switchTab(el.dataset.tab));
+    });
+
+    document.getElementById("brand-home-btn").addEventListener("click", () => switchTab("home"));
+
+    // =========================================================================
+    // GAME 1: ODD EMOJI OUT
+    // =========================================================================
     const EMOJI_PAIRS = [
       ["😀", "😃"], ["😄", "😁"], ["😆", "😅"], ["😊", "☺️"], ["😉", "😌"],
       ["😎", "🤓"], ["😕", "🙁"], ["😮", "😯"], ["😴", "😪"], ["😛", "😜"],
@@ -201,162 +494,491 @@
       ["⚽", "🏀"], ["🎾", "🥎"], ["🎲", "🎯"], ["🎸", "🎻"], ["🎧", "🎤"]
     ];
 
-    const ROUND_TIME = 10000; // 10 seconds in ms
+    const EMOJI_ROUND_TIME = 10000;
+    const emojiGridEl = document.getElementById("emoji-grid");
+    const emojiRoundEl = document.getElementById("emoji-round");
+    const emojiGridSizeEl = document.getElementById("emoji-grid-size");
+    const emojiTimeTextEl = document.getElementById("emoji-time-text");
+    const emojiTimerBarEl = document.getElementById("emoji-timer-bar");
+    const emojiBestEl = document.getElementById("emoji-best");
+    const emojiOverlayEl = document.getElementById("emoji-overlay");
+    const emojiOverlayTitleEl = document.getElementById("emoji-overlay-title");
+    const emojiOverlayMsgEl = document.getElementById("emoji-overlay-message");
+    const emojiStartBtn = document.getElementById("emoji-start-btn");
 
-    const gridEl = document.getElementById("grid");
-    const roundEl = document.getElementById("round");
-    const gridSizeEl = document.getElementById("grid-size");
-    const timeTextEl = document.getElementById("time-text");
-    const timerBarEl = document.getElementById("timer-bar");
-    const bestEl = document.getElementById("best");
-    const overlayEl = document.getElementById("overlay");
-    const overlayTitleEl = document.getElementById("overlay-title");
-    const overlayMessageEl = document.getElementById("overlay-message");
-    const startBtn = document.getElementById("start-btn");
+    let emojiRound = 1;
+    let emojiBest = Number(localStorage.getItem(STORAGE_KEYS.emoji)) || 0;
+    let emojiOddIndex = -1;
+    let emojiTimerId = null;
+    let emojiEndTime = 0;
+    let emojiRemainingPaused = EMOJI_ROUND_TIME;
+    let isEmojiPlaying = false;
+    let lastEmojiPairIdx = -1;
 
-    let round = 1;
-    let bestScore = Number(localStorage.getItem("oddEmojiBest")) || 0;
-    let oddIndex = -1;
-    let timerId = null;
-    let endTime = 0;
-    let isPlaying = false;
-    let lastPairIndex = -1;
+    emojiBestEl.textContent = emojiBest;
 
-    bestEl.textContent = bestScore;
-
-    function startGame() {
-      round = 1;
-      isPlaying = true;
-      overlayEl.classList.add("hidden");
-      nextRound();
+    function startEmojiGame() {
+      emojiRound = 1;
+      isEmojiPlaying = true;
+      emojiOverlayEl.classList.add("hidden");
+      nextEmojiRound();
     }
 
-    function pickPair() {
+    function pickEmojiPair() {
       let idx;
       do {
         idx = Math.floor(Math.random() * EMOJI_PAIRS.length);
-      } while (idx === lastPairIndex && EMOJI_PAIRS.length > 1);
-      lastPairIndex = idx;
-
+      } while (idx === lastEmojiPairIdx && EMOJI_PAIRS.length > 1);
+      lastEmojiPairIdx = idx;
       const pair = EMOJI_PAIRS[idx];
       return Math.random() < 0.5 ? [pair[0], pair[1]] : [pair[1], pair[0]];
     }
 
-    function updateFontSize(dimension) {
+    function updateEmojiFontSize(dimension) {
       const gap = dimension > 12 ? 2 : 4;
-      gridEl.style.gap = `${gap}px`;
-      const gridWidth = gridEl.clientWidth;
+      emojiGridEl.style.gap = `${gap}px`;
+      const gridWidth = emojiGridEl.clientWidth;
+      if (gridWidth <= 0) return;
       const cellSize = (gridWidth - gap * (dimension - 1)) / dimension;
-      const fontSize = Math.max(8, Math.floor(cellSize * 0.6));
-      gridEl.style.fontSize = `${fontSize}px`;
+      const fontSize = Math.max(8, Math.floor(cellSize * 0.62));
+      emojiGridEl.style.fontSize = `${fontSize}px`;
     }
 
-    function nextRound() {
-      const dimension = round + 1; // Round 1 = 2x2, Round 2 = 3x3, etc.
+    function nextEmojiRound() {
+      const dimension = emojiRound + 1;
       const totalCells = dimension * dimension;
 
-      roundEl.textContent = round;
-      gridSizeEl.textContent = `${dimension}×${dimension}`;
-      gridEl.innerHTML = "";
-      gridEl.style.gridTemplateColumns = `repeat(${dimension}, 1fr)`;
-      gridEl.style.gridTemplateRows = `repeat(${dimension}, 1fr)`;
-      updateFontSize(dimension);
+      emojiRoundEl.textContent = emojiRound;
+      emojiGridSizeEl.textContent = `${dimension}×${dimension}`;
+      emojiGridEl.innerHTML = "";
+      emojiGridEl.style.gridTemplateColumns = `repeat(${dimension}, 1fr)`;
+      emojiGridEl.style.gridTemplateRows = `repeat(${dimension}, 1fr)`;
+      updateEmojiFontSize(dimension);
 
-      const [commonEmoji, oddEmoji] = pickPair();
-      oddIndex = Math.floor(Math.random() * totalCells);
+      const [commonEmoji, oddEmoji] = pickEmojiPair();
+      emojiOddIndex = Math.floor(Math.random() * totalCells);
 
       for (let i = 0; i < totalCells; i++) {
         const cell = document.createElement("button");
-        cell.className = "cell";
+        cell.className = "emoji-cell";
         cell.type = "button";
-        cell.textContent = i === oddIndex ? oddEmoji : commonEmoji;
+        cell.textContent = i === emojiOddIndex ? oddEmoji : commonEmoji;
         cell.style.fontSize = "inherit";
         cell.dataset.index = i;
-        cell.addEventListener("click", handleCellClick);
-        gridEl.appendChild(cell);
+        cell.addEventListener("click", handleEmojiClick);
+        emojiGridEl.appendChild(cell);
       }
 
-      startTimer();
+      startEmojiTimer(EMOJI_ROUND_TIME);
     }
 
-    function startTimer() {
-      clearInterval(timerId);
-      endTime = performance.now() + ROUND_TIME;
-      updateTimerUI(ROUND_TIME);
+    function startEmojiTimer(duration) {
+      clearInterval(emojiTimerId);
+      emojiEndTime = performance.now() + duration;
+      updateEmojiTimerUI(duration);
 
-      timerId = setInterval(() => {
-        const remaining = Math.max(0, endTime - performance.now());
-        updateTimerUI(remaining);
+      emojiTimerId = setInterval(() => {
+        const remaining = Math.max(0, emojiEndTime - performance.now());
+        emojiRemainingPaused = remaining;
+        updateEmojiTimerUI(remaining);
 
         if (remaining <= 0) {
-          endGame("Time's up!", null);
+          endEmojiGame("Time's up!", null);
         }
       }, 50);
     }
 
-    function updateTimerUI(remaining) {
-      const pct = (remaining / ROUND_TIME) * 100;
-      timerBarEl.style.width = `${pct}%`;
-      timeTextEl.textContent = (remaining / 1000).toFixed(1);
+    function stopEmojiTimer() {
+      if (emojiTimerId) {
+        clearInterval(emojiTimerId);
+        emojiTimerId = null;
+        emojiRemainingPaused = Math.max(0, emojiEndTime - performance.now());
+      }
+    }
+
+    function resumeEmojiTimer() {
+      if (isEmojiPlaying && emojiRemainingPaused > 0) {
+        startEmojiTimer(emojiRemainingPaused);
+      }
+    }
+
+    function updateEmojiTimerUI(remaining) {
+      const pct = (remaining / EMOJI_ROUND_TIME) * 100;
+      emojiTimerBarEl.style.width = `${pct}%`;
+      emojiTimeTextEl.textContent = (remaining / 1000).toFixed(1);
 
       if (pct > 50) {
-        timerBarEl.style.backgroundColor = "#22c55e";
+        emojiTimerBarEl.style.backgroundColor = "#22c55e";
       } else if (pct > 25) {
-        timerBarEl.style.backgroundColor = "#eab308";
+        emojiTimerBarEl.style.backgroundColor = "#eab308";
       } else {
-        timerBarEl.style.backgroundColor = "#ef4444";
+        emojiTimerBarEl.style.backgroundColor = "#ef4444";
       }
     }
 
-    function handleCellClick(e) {
-      if (!isPlaying) return;
-
+    function handleEmojiClick(e) {
+      if (!isEmojiPlaying) return;
       const clickedIndex = Number(e.currentTarget.dataset.index);
-      clearInterval(timerId);
+      clearInterval(emojiTimerId);
 
-      if (clickedIndex === oddIndex) {
+      if (clickedIndex === emojiOddIndex) {
         e.currentTarget.classList.add("correct");
-        isPlaying = false;
+        isEmojiPlaying = false;
         setTimeout(() => {
-          round++;
-          isPlaying = true;
-          nextRound();
+          emojiRound++;
+          isEmojiPlaying = true;
+          nextEmojiRound();
         }, 250);
       } else {
-        endGame("Wrong emoji!", e.currentTarget);
+        endEmojiGame("Wrong emoji!", e.currentTarget);
       }
     }
 
-    function endGame(reason, wrongCell) {
-      isPlaying = false;
-      clearInterval(timerId);
+    function endEmojiGame(reason, wrongCell) {
+      isEmojiPlaying = false;
+      clearInterval(emojiTimerId);
 
-      const score = round - 1;
-      if (score > bestScore) {
-        bestScore = score;
-        localStorage.setItem("oddEmojiBest", bestScore);
-        bestEl.textContent = bestScore;
+      const score = emojiRound - 1;
+      if (score > emojiBest) {
+        emojiBest = score;
+        localStorage.setItem(STORAGE_KEYS.emoji, emojiBest);
+        emojiBestEl.textContent = emojiBest;
+        updateHomeBestScores();
       }
 
-      const cells = gridEl.querySelectorAll(".cell");
+      const cells = emojiGridEl.querySelectorAll(".emoji-cell");
       if (wrongCell) wrongCell.classList.add("wrong");
-      if (cells[oddIndex]) cells[oddIndex].classList.add("correct");
+      if (cells[emojiOddIndex]) cells[emojiOddIndex].classList.add("correct");
 
       setTimeout(() => {
-        overlayTitleEl.textContent = "Game Over";
-        overlayMessageEl.textContent = `${reason} You reached a ${round + 1}×${round + 1} grid and cleared ${score} round${score === 1 ? "" : "s"}. Best: ${bestScore}.`;
-        startBtn.textContent = "Play Again";
-        overlayEl.classList.remove("hidden");
+        emojiOverlayTitleEl.textContent = "Game Over";
+        emojiOverlayMsgEl.textContent = `${reason} You reached a ${emojiRound + 1}×${emojiRound + 1} grid and cleared ${score} round${score === 1 ? "" : "s"}. Best: ${emojiBest}.`;
+        emojiStartBtn.textContent = "Play Again";
+        emojiOverlayEl.classList.remove("hidden");
       }, 650);
     }
 
+    emojiStartBtn.addEventListener("click", startEmojiGame);
+
+    // =========================================================================
+    // GAME 2: QUICK MATH
+    // =========================================================================
+    const mathStreakEl = document.getElementById("math-streak");
+    const mathBestEl = document.getElementById("math-best");
+    const mathCardEl = document.getElementById("math-card");
+    const mathProblemEl = document.getElementById("math-problem");
+    const mathInputEl = document.getElementById("math-input");
+    const mathSubmitBtn = document.getElementById("math-submit-btn");
+    const mathFeedbackEl = document.getElementById("math-feedback");
+    const mathOverlayEl = document.getElementById("math-overlay");
+    const mathOverlayTitleEl = document.getElementById("math-overlay-title");
+    const mathOverlayMsgEl = document.getElementById("math-overlay-message");
+    const mathStartBtn = document.getElementById("math-start-btn");
+
+    let mathStreak = 0;
+    let mathBest = Number(localStorage.getItem(STORAGE_KEYS.math)) || 0;
+    let mathA = 0;
+    let mathB = 0;
+    let mathAnswer = 0;
+    let isMathPlaying = false;
+    let isMathTransitioning = false;
+
+    mathBestEl.textContent = mathBest;
+
+    function startMathGame() {
+      mathStreak = 0;
+      mathStreakEl.textContent = mathStreak;
+      mathFeedbackEl.textContent = "";
+      isMathPlaying = true;
+      isMathTransitioning = false;
+      mathOverlayEl.classList.add("hidden");
+      generateMathProblem();
+    }
+
+    function generateMathProblem() {
+      mathA = Math.floor(Math.random() * 20) + 1;
+      mathB = Math.floor(Math.random() * 20) + 1;
+      mathAnswer = mathA + mathB;
+      mathProblemEl.textContent = `${mathA} + ${mathB} = ?`;
+      mathInputEl.value = "";
+      mathInputEl.focus();
+    }
+
+    function submitMathAnswer() {
+      if (!isMathPlaying || isMathTransitioning) return;
+
+      const raw = mathInputEl.value.trim();
+      if (raw === "") return;
+
+      const userAns = Number(raw);
+      isMathTransitioning = true;
+
+      if (userAns === mathAnswer) {
+        mathStreak++;
+        mathStreakEl.textContent = mathStreak;
+        if (mathStreak > mathBest) {
+          mathBest = mathStreak;
+          localStorage.setItem(STORAGE_KEYS.math, mathBest);
+          mathBestEl.textContent = mathBest;
+          updateHomeBestScores();
+        }
+
+        mathCardEl.classList.remove("border-slate-700/80");
+        mathCardEl.classList.add("border-emerald-500", "bg-emerald-500/10", "animate-pop");
+        mathFeedbackEl.className = "h-6 text-sm font-bold text-center text-emerald-400";
+        mathFeedbackEl.textContent = `✓ Correct! ${mathA} + ${mathB} = ${mathAnswer}`;
+
+        setTimeout(() => {
+          mathCardEl.classList.remove("border-emerald-500", "bg-emerald-500/10", "animate-pop");
+          mathCardEl.classList.add("border-slate-700/80");
+          mathFeedbackEl.textContent = "";
+          isMathTransitioning = false;
+          generateMathProblem();
+        }, 320);
+      } else {
+        isMathPlaying = false;
+        mathCardEl.classList.remove("border-slate-700/80");
+        mathCardEl.classList.add("border-rose-500", "bg-rose-500/10", "animate-shake");
+        mathFeedbackEl.className = "h-6 text-sm font-bold text-center text-rose-400";
+        mathFeedbackEl.textContent = `✕ Wrong! ${mathA} + ${mathB} = ${mathAnswer}`;
+
+        setTimeout(() => {
+          mathCardEl.classList.remove("border-rose-500", "bg-rose-500/10", "animate-shake");
+          mathCardEl.classList.add("border-slate-700/80");
+          mathOverlayTitleEl.textContent = "Game Over";
+          mathOverlayMsgEl.textContent = `The correct answer was ${mathAnswer} (${mathA} + ${mathB}). You reached a streak of ${mathStreak}. Best: ${mathBest}.`;
+          mathStartBtn.textContent = "Play Again";
+          mathOverlayEl.classList.remove("hidden");
+          isMathTransitioning = false;
+        }, 900);
+      }
+    }
+
+    mathSubmitBtn.addEventListener("click", submitMathAnswer);
+    mathInputEl.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        submitMathAnswer();
+      }
+    });
+    mathStartBtn.addEventListener("click", startMathGame);
+
+    // =========================================================================
+    // GAME 3: MEMORY FLIP
+    // =========================================================================
+    const MEMORY_EMOJIS = [
+      "🐶","🐱","🐭","🐹","🐰","🦊","🐻","🐼","🐨","🐯","🦁","🐮","🐷","🐸","🐵",
+      "🦄","🐝","🐛","🦋","🐌","🐞","🐢","🐍","🐙","🦑","🐬","🐳","🦈","CRO","🦩",
+      "🍎","🍐","🍊","🍋","🍌","🍉","🍇","🍓","🫐","🍒","🍑","🥭","🍍","🥥","🥝",
+      "🥑","🍆","🥦","🌽","🥕","🍕","🍔","🍟","🌭","🍩","🍪","🎂","🍰","🧁","🍫",
+      "⚽","🏀","🏈","⚾","🎾","🏐","🎱","🏓","🏸","🎯","🎮","🎲","🎸","🎹","🎺",
+      "🚗","🚕","🚌","🚑","🚒","✈️","🚀","🛸","⛵","🚁","🚲","⏰","💡","🔑","💎",
+      "🔥","💧","🌈","☀️","🌙","⚡","❄️","🌸","🌺","🌻","🌴","🍄","🌵","🍀","🎃"
+    ].filter(e => e !== "CRO"); // clean fallback safety
+
+    const memoryGridEl = document.getElementById("memory-grid");
+    const memoryRoundEl = document.getElementById("memory-round");
+    const memoryGridSizeEl = document.getElementById("memory-grid-size");
+    const memoryMistakesEl = document.getElementById("memory-mistakes");
+    const memoryBestEl = document.getElementById("memory-best");
+    const memoryOverlayEl = document.getElementById("memory-overlay");
+    const memoryOverlayTitleEl = document.getElementById("memory-overlay-title");
+    const memoryOverlayMsgEl = document.getElementById("memory-overlay-message");
+    const memoryStartBtn = document.getElementById("memory-start-btn");
+
+    let memoryRound = 1;
+    let memoryBest = Number(localStorage.getItem(STORAGE_KEYS.memory)) || 0;
+    let memoryMistakesUsed = 0;
+    let memoryMistakesAllowed = 1;
+    let memoryMatchedPairs = 0;
+    let memoryTotalPairs = 0;
+    let memoryTotalPairsSession = 0;
+    let memoryFlippedCards = [];
+    let isMemoryLocked = false;
+    let isMemoryPlaying = false;
+
+    memoryBestEl.textContent = memoryBest;
+
+    function shuffle(array) {
+      const arr = [...array];
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function startMemoryGame() {
+      memoryRound = 1;
+      memoryTotalPairsSession = 0;
+      isMemoryPlaying = true;
+      memoryOverlayEl.classList.add("hidden");
+      nextMemoryRound();
+    }
+
+    function updateMemoryFontSize(dimension) {
+      const gap = dimension > 8 ? 3 : 6;
+      memoryGridEl.style.gap = `${gap}px`;
+      const gridWidth = memoryGridEl.clientWidth;
+      if (gridWidth <= 0) return;
+      const cellSize = (gridWidth - gap * (dimension - 1)) / dimension;
+      const fontSize = Math.max(10, Math.floor(cellSize * 0.52));
+      memoryGridEl.style.fontSize = `${fontSize}px`;
+    }
+
+    function nextMemoryRound() {
+      const dimension = memoryRound + 1; // Round 1: 2x2, Round 2: 3x3, Round 3: 4x4...
+      const totalCells = dimension * dimension;
+      const hasWild = totalCells % 2 === 1;
+      memoryTotalPairs = Math.floor(totalCells / 2);
+      memoryMatchedPairs = 0;
+      memoryMistakesUsed = 0;
+      memoryMistakesAllowed = memoryRound; // Round 1: 1, Round 2: 2, Round 3: 3...
+      memoryFlippedCards = [];
+      isMemoryLocked = false;
+
+      memoryRoundEl.textContent = memoryRound;
+      memoryGridSizeEl.textContent = `${dimension}×${dimension}`;
+      updateMemoryMistakesUI();
+
+      // Build emoji pool (repeat shuffled pool only if grid grows very large)
+      let emojiPool = shuffle(MEMORY_EMOJIS);
+      while (emojiPool.length < memoryTotalPairs) {
+        emojiPool = emojiPool.concat(shuffle(MEMORY_EMOJIS));
+      }
+      const chosen = emojiPool.slice(0, memoryTotalPairs);
+      let deck = shuffle([...chosen, ...chosen]);
+
+      // Insert free pre-revealed WILD star in center for odd grids
+      const wildIndex = hasWild ? Math.floor(totalCells / 2) : -1;
+      if (hasWild) {
+        deck.splice(wildIndex, 0, "⭐");
+      }
+
+      memoryGridEl.innerHTML = "";
+      memoryGridEl.style.gridTemplateColumns = `repeat(${dimension}, 1fr)`;
+      memoryGridEl.style.gridTemplateRows = `repeat(${dimension}, 1fr)`;
+      updateMemoryFontSize(dimension);
+
+      deck.forEach((symbol, index) => {
+        const isWild = index === wildIndex;
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = isWild ? "memory-card flipped matched wild" : "memory-card";
+        card.dataset.symbol = symbol;
+        card.dataset.index = index;
+        card.style.fontSize = "inherit";
+
+        card.innerHTML = `
+          <div class="memory-card-inner">
+            <div class="memory-card-front" style="font-size: 0.65em;">?</div>
+            <div class="memory-card-back">${symbol}</div>
+          </div>
+        `;
+
+        if (!isWild) {
+          card.addEventListener("click", handleMemoryCardClick);
+        }
+
+        memoryGridEl.appendChild(card);
+      });
+    }
+
+    function updateMemoryMistakesUI() {
+      memoryMistakesEl.textContent = `${memoryMistakesUsed} / ${memoryMistakesAllowed}`;
+      if (memoryMistakesUsed >= memoryMistakesAllowed) {
+        memoryMistakesEl.className = "text-lg font-bold text-rose-400 tabular-nums";
+      } else {
+        memoryMistakesEl.className = "text-lg font-bold text-amber-400 tabular-nums";
+      }
+    }
+
+    function handleMemoryCardClick(e) {
+      if (!isMemoryPlaying || isMemoryLocked) return;
+      const card = e.currentTarget;
+      if (card.classList.contains("flipped") || card.classList.contains("matched")) return;
+
+      card.classList.add("flipped");
+      memoryFlippedCards.push(card);
+
+      if (memoryFlippedCards.length === 2) {
+        isMemoryLocked = true;
+        const [card1, card2] = memoryFlippedCards;
+
+        if (card1.dataset.symbol === card2.dataset.symbol) {
+          // Match!
+          setTimeout(() => {
+            card1.classList.add("matched");
+            card2.classList.add("matched");
+            memoryMatchedPairs++;
+            memoryTotalPairsSession++;
+            memoryFlippedCards = [];
+            isMemoryLocked = false;
+
+            if (memoryMatchedPairs === memoryTotalPairs) {
+              const clearedRound = memoryRound;
+              if (clearedRound > memoryBest) {
+                memoryBest = clearedRound;
+                localStorage.setItem(STORAGE_KEYS.memory, memoryBest);
+                memoryBestEl.textContent = memoryBest;
+                updateHomeBestScores();
+              }
+
+              isMemoryLocked = true;
+              setTimeout(() => {
+                memoryRound++;
+                nextMemoryRound();
+              }, 600);
+            }
+          }, 260);
+        } else {
+          // Mismatch!
+          memoryMistakesUsed++;
+          updateMemoryMistakesUI();
+          card1.classList.add("mismatch");
+          card2.classList.add("mismatch");
+
+          if (memoryMistakesUsed > memoryMistakesAllowed) {
+            isMemoryPlaying = false;
+            setTimeout(() => {
+              const roundsCleared = memoryRound - 1;
+              if (roundsCleared > memoryBest) {
+                memoryBest = roundsCleared;
+                localStorage.setItem(STORAGE_KEYS.memory, memoryBest);
+                memoryBestEl.textContent = memoryBest;
+                updateHomeBestScores();
+              }
+              memoryOverlayTitleEl.textContent = "Game Over";
+              memoryOverlayMsgEl.textContent = `Out of mistakes! You reached Round ${memoryRound} (${memoryRound + 1}×${memoryRound + 1}), matched ${memoryTotalPairsSession} total pair${memoryTotalPairsSession === 1 ? "" : "s"}, and your best is ${memoryBest} round${memoryBest === 1 ? "" : "s"} cleared.`;
+              memoryStartBtn.textContent = "Play Again";
+              memoryOverlayEl.classList.remove("hidden");
+            }, 650);
+          } else {
+            setTimeout(() => {
+              card1.classList.remove("flipped", "mismatch");
+              card2.classList.remove("flipped", "mismatch");
+              memoryFlippedCards = [];
+              isMemoryLocked = false;
+            }, 720);
+          }
+        }
+      }
+    }
+
+    memoryStartBtn.addEventListener("click", startMemoryGame);
+
+    // =========================================================================
+    // GLOBAL RESIZE HANDLER & INIT
+    // =========================================================================
     window.addEventListener("resize", () => {
-      if (gridEl.children.length > 0) {
-        updateFontSize(round + 1);
+      if (!views.emoji.classList.contains("hidden") && emojiGridEl.children.length > 0) {
+        updateEmojiFontSize(emojiRound + 1);
+      }
+      if (!views.memory.classList.contains("hidden") && memoryGridEl.children.length > 0) {
+        updateMemoryFontSize(memoryRound + 1);
       }
     });
 
-    startBtn.addEventListener("click", startGame);
+    updateHomeBestScores();
   </script>
 </body>
 </html>
