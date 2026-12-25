@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Arcade Hub — 3 Endless Games</title>
+  <title>Sunny Arcade Hub — Fun Learning Games for Kids!</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
   <style>
     * {
       box-sizing: border-box;
@@ -13,35 +13,80 @@
     }
 
     body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      background-color: #0f172a;
-      color: #f8fafc;
+      font-family: 'Nunito', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: linear-gradient(135deg, #bae6fd 0%, #fef9c3 45%, #fbcfe8 100%);
+      background-attachment: fixed;
+      color: #1e293b;
       min-height: 100vh;
       margin: 0;
       user-select: none;
+      overflow-x: hidden;
     }
 
-    /* Custom animations for feedback */
+    h1, h2, h3, .font-display {
+      font-family: 'Fredoka', 'Nunito', sans-serif;
+    }
+
+    /* Playful Animations */
     @keyframes shake {
       0%, 100% { transform: translateX(0); }
-      20% { transform: translateX(-6px); }
-      40% { transform: translateX(6px); }
-      60% { transform: translateX(-4px); }
-      80% { transform: translateX(4px); }
+      20% { transform: translateX(-7px) rotate(-1deg); }
+      40% { transform: translateX(7px) rotate(1deg); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
     }
 
     @keyframes pop {
       0% { transform: scale(1); }
-      50% { transform: scale(1.06); }
+      45% { transform: scale(1.07); }
       100% { transform: scale(1); }
     }
 
+    @keyframes floaty {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+
+    @keyframes confettiFall {
+      0% { transform: translateY(-20px) rotate(0deg) scale(1); opacity: 1; }
+      100% { transform: translateY(105vh) rotate(720deg) scale(0.7); opacity: 0; }
+    }
+
     .animate-shake {
-      animation: shake 0.35s ease-in-out;
+      animation: shake 0.38s ease-in-out;
     }
 
     .animate-pop {
-      animation: pop 0.25s ease-in-out;
+      animation: pop 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .animate-float {
+      animation: floaty 3s ease-in-out infinite;
+    }
+
+    .confetti-piece {
+      position: fixed;
+      top: 0;
+      width: 12px;
+      height: 12px;
+      border-radius: 4px;
+      pointer-events: none;
+      z-index: 100;
+      animation: confettiFall linear forwards;
+    }
+
+    /* Bubbly 3D Button Feel */
+    .btn-bubbly {
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+      box-shadow: 0 5px 0 rgba(15, 23, 42, 0.16);
+    }
+    .btn-bubbly:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 7px 0 rgba(15, 23, 42, 0.16);
+    }
+    .btn-bubbly:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 rgba(15, 23, 42, 0.16);
     }
 
     /* Odd Emoji Cell styling */
@@ -49,33 +94,40 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      background: #334155;
-      border: none;
-      border-radius: 6px;
+      background: #f0f9ff;
+      border: 2px solid #bae6fd;
+      border-radius: 12px;
       cursor: pointer;
       min-width: 0;
       min-height: 0;
       line-height: 1;
       overflow: hidden;
-      transition: transform 0.08s ease, background-color 0.15s ease;
+      box-shadow: 0 3px 0 #bae6fd;
+      transition: transform 0.1s ease, background-color 0.15s ease, border-color 0.15s ease;
     }
 
     .emoji-cell:hover {
-      background: #475569;
-      transform: scale(1.06);
+      background: #fef08a;
+      border-color: #facc15;
+      transform: scale(1.07);
       z-index: 2;
     }
 
     .emoji-cell:active {
-      transform: scale(0.94);
+      transform: scale(0.93);
     }
 
     .emoji-cell.correct {
-      background: #22c55e !important;
+      background: #4ade80 !important;
+      border-color: #16a34a !important;
+      box-shadow: 0 3px 0 #16a34a !important;
+      transform: scale(1.08);
     }
 
     .emoji-cell.wrong {
-      background: #ef4444 !important;
+      background: #fb7185 !important;
+      border-color: #e11d48 !important;
+      box-shadow: 0 3px 0 #e11d48 !important;
     }
 
     /* 3D Card Flip CSS for Memory Game */
@@ -95,7 +147,7 @@
       height: 100%;
       transform-style: preserve-3d;
       transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
-      border-radius: 8px;
+      border-radius: 14px;
     }
 
     .memory-card.flipped .memory-card-inner,
@@ -110,7 +162,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      border-radius: 8px;
+      border-radius: 14px;
       backface-visibility: hidden;
       -webkit-backface-visibility: hidden;
       line-height: 1;
@@ -118,37 +170,42 @@
     }
 
     .memory-card-front {
-      background: linear-gradient(145deg, #334155, #253347);
-      border: 1px solid #475569;
-      color: #64748b;
-      font-weight: 700;
-      transition: background 0.15s ease, border-color 0.15s ease;
+      background: linear-gradient(145deg, #c084fc, #a855f7);
+      border: 3px solid #ffffff;
+      box-shadow: 0 4px 0 rgba(126, 34, 206, 0.45);
+      color: #ffffff;
+      font-weight: 800;
+      transition: transform 0.15s ease, filter 0.15s ease;
     }
 
     .memory-card:not(.flipped):not(.matched):hover .memory-card-front {
-      background: linear-gradient(145deg, #3d4f69, #2d3d54);
-      border-color: #38bdf8;
+      filter: brightness(1.08);
+      transform: scale(1.03);
     }
 
     .memory-card-back {
-      background: #1e293b;
-      border: 2px solid #38bdf8;
+      background: #ffffff;
+      border: 3px solid #38bdf8;
+      box-shadow: 0 4px 0 rgba(14, 165, 233, 0.35);
       transform: rotateY(180deg);
     }
 
     .memory-card.matched .memory-card-back {
-      background: rgba(34, 197, 94, 0.2);
+      background: #dcfce7;
       border-color: #22c55e;
+      box-shadow: 0 4px 0 rgba(22, 163, 74, 0.35);
     }
 
     .memory-card.wild .memory-card-back {
-      background: rgba(234, 179, 8, 0.18);
+      background: #fef9c3;
       border-color: #eab308;
+      box-shadow: 0 4px 0 rgba(202, 138, 4, 0.35);
     }
 
     .memory-card.mismatch .memory-card-back {
-      background: rgba(239, 68, 68, 0.28);
-      border-color: #ef4444;
+      background: #ffe4e6;
+      border-color: #f43f5e;
+      box-shadow: 0 4px 0 rgba(225, 29, 72, 0.35);
     }
 
     /* Hide number input spinners */
@@ -161,40 +218,67 @@
       -moz-appearance: textfield;
     }
 
+    /* Math Operator Toggle Chips */
+    .op-chip {
+      transition: all 0.15s ease;
+    }
+    .op-chip.selected {
+      background: linear-gradient(135deg, #38bdf8, #818cf8);
+      color: #ffffff;
+      border-color: #0284c7;
+      box-shadow: 0 4px 0 rgba(2, 132, 199, 0.35);
+      transform: translateY(-1px);
+    }
+    .op-chip:not(.selected) {
+      background: #f1f5f9;
+      color: #64748b;
+      border-color: #cbd5e1;
+      box-shadow: 0 2px 0 rgba(148, 163, 184, 0.3);
+    }
+
     .tab-btn.active {
-      background-color: #38bdf8;
-      color: #0f172a;
-      box-shadow: 0 2px 12px rgba(56, 189, 248, 0.35);
+      background: linear-gradient(135deg, #38bdf8, #0ea5e9);
+      color: #ffffff;
+      box-shadow: 0 3px 0 rgba(2, 132, 199, 0.4);
     }
   </style>
 </head>
 <body class="flex flex-col min-h-screen">
 
+  <!-- Confetti Container -->
+  <div id="confetti-layer" class="pointer-events-none fixed inset-0 z-50 overflow-hidden"></div>
+
   <!-- Top Navigation Bar -->
-  <header class="sticky top-0 z-30 bg-[#1e293b]/95 backdrop-blur border-b border-slate-700/70">
-    <div class="max-w-4xl mx-auto px-4 py-3 flex flex-col sm:flex-row items-center justify-between gap-3">
-      <button id="brand-home-btn" class="flex items-center gap-2.5 text-left group focus:outline-none">
-        <div class="w-9 h-9 rounded-xl bg-sky-500/20 border border-sky-400/40 flex items-center justify-center text-lg group-hover:scale-105 transition">
-          🕹️
-        </div>
-        <div>
-          <div class="font-extrabold tracking-tight text-slate-100 leading-none text-lg">Arcade Hub</div>
-          <div class="text-[11px] text-slate-400 font-medium mt-0.5">3 Endless Brain Games</div>
-        </div>
-      </button>
+  <header class="sticky top-0 z-30 bg-white/85 backdrop-blur-md border-b-4 border-sky-200 shadow-sm">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex flex-col sm:flex-row items-center justify-between gap-3">
+      <div class="flex items-center gap-3 w-full sm:w-auto justify-between sm:justify-start">
+        <button id="brand-home-btn" class="flex items-center gap-2.5 text-left group focus:outline-none">
+          <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-yellow-300 via-orange-300 to-pink-400 border-2 border-white shadow-md flex items-center justify-center text-2xl group-hover:rotate-6 group-hover:scale-110 transition">
+            🎈
+          </div>
+          <div>
+            <div class="font-display font-bold tracking-tight text-sky-900 leading-none text-xl">Sunny Arcade Hub</div>
+            <div class="text-xs text-pink-500 font-extrabold mt-0.5">Learn, Play &amp; Smile!</div>
+          </div>
+        </button>
+
+        <button id="back-hub-btn" class="hidden sm:hidden px-3 py-1.5 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-700 font-extrabold text-xs border-2 border-sky-200 transition">
+          ← Hub
+        </button>
+      </div>
 
       <!-- Navigation Tabs -->
-      <nav class="flex items-center gap-1.5 bg-[#0f172a] p-1 rounded-xl border border-slate-700/80 w-full sm:w-auto justify-center overflow-x-auto">
-        <button data-tab="home" class="tab-btn active px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:text-white transition whitespace-nowrap">
-          🏠 Hub
+      <nav class="flex items-center gap-1.5 bg-sky-50 p-1.5 rounded-2xl border-2 border-sky-200 w-full sm:w-auto justify-center overflow-x-auto">
+        <button data-tab="home" class="tab-btn active px-3 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold text-sky-800 hover:bg-sky-100 transition whitespace-nowrap">
+          🏠 Back to Arcade Hub
         </button>
-        <button data-tab="emoji" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:text-white transition whitespace-nowrap">
+        <button data-tab="emoji" class="tab-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold text-sky-800 hover:bg-sky-100 transition whitespace-nowrap">
           👀 Odd Emoji
         </button>
-        <button data-tab="math" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:text-white transition whitespace-nowrap">
+        <button data-tab="math" class="tab-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold text-sky-800 hover:bg-sky-100 transition whitespace-nowrap">
           ➕ Quick Math
         </button>
-        <button data-tab="memory" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:text-white transition whitespace-nowrap">
+        <button data-tab="memory" class="tab-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold text-sky-800 hover:bg-sky-100 transition whitespace-nowrap">
           🃏 Memory Flip
         </button>
       </nav>
@@ -202,139 +286,158 @@
   </header>
 
   <!-- Main Content -->
-  <main class="flex-1 w-full max-w-4xl mx-auto px-4 py-6 flex flex-col items-center justify-center">
+  <main class="flex-1 w-full max-w-5xl mx-auto px-4 py-6 flex flex-col items-center justify-center">
 
     <!-- ==================== HOME / HUB VIEW ==================== -->
-    <section id="view-home" class="w-full space-y-6">
+    <section id="view-home" class="w-full space-y-7">
       <div class="text-center space-y-2 py-2">
-        <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight">
-          Pick Your <span class="text-[#38bdf8]">Challenge</span>
+        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/80 border-2 border-yellow-300 shadow-sm text-sm font-extrabold text-amber-600 animate-float">
+          ⭐ 3 Endless Brain Games
+        </div>
+        <h1 class="font-display text-4xl sm:text-5xl font-bold tracking-tight text-sky-900">
+          Pick Your <span class="text-pink-500">Fun Game!</span>
         </h1>
-        <p class="text-slate-400 text-sm sm:text-base max-w-lg mx-auto">
-          Three fast-paced endless games. Beat your personal bests saved right in your browser.
+        <p class="text-slate-600 font-bold text-sm sm:text-base max-w-xl mx-auto">
+          Practice your eyes, your math skills, and your memory! Every best score is saved automatically.
         </p>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
         <!-- Card 1: Odd Emoji Out -->
-        <div class="bg-[#1e293b] border border-slate-700/80 rounded-2xl p-5 flex flex-col justify-between gap-5 hover:border-[#38bdf8]/60 transition shadow-lg">
+        <div class="bg-white border-4 border-sky-300 rounded-3xl p-6 flex flex-col justify-between gap-5 hover:-translate-y-1.5 transition shadow-xl">
           <div class="space-y-3">
             <div class="flex items-center justify-between">
-              <span class="text-3xl">👀</span>
-              <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-800 text-[#38bdf8] border border-slate-700">
-                Best: <span id="home-best-emoji">0</span>
+              <span class="w-14 h-14 rounded-2xl bg-sky-100 border-2 border-sky-200 flex items-center justify-center text-3xl">👀</span>
+              <span class="text-xs font-extrabold px-3 py-1.5 rounded-full bg-yellow-100 text-amber-700 border-2 border-yellow-300">
+                🏆 Best: <span id="home-best-emoji">0</span>
               </span>
             </div>
-            <h2 class="text-xl font-bold text-slate-100">Odd Emoji Out</h2>
-            <p class="text-sm text-slate-400 leading-relaxed">
-              Spot the single different emoji within 10 seconds. Starts at 2×2 and grows by 1×1 every round forever.
+            <h2 class="font-display text-2xl font-bold text-sky-900">Odd Emoji Out</h2>
+            <p class="text-sm text-slate-600 font-semibold leading-relaxed">
+              Spot the silly different emoji! Starts at 2×2 with <b>5.0s</b>, then grows +1×1 and adds <b>+0.75s</b> every round.
             </p>
           </div>
-          <button data-tab="emoji" class="w-full py-2.5 rounded-xl bg-[#38bdf8] hover:bg-sky-300 text-[#0f172a] font-bold text-sm transition active:scale-[0.98]">
-            Play Odd Emoji →
+          <button data-tab="emoji" class="btn-bubbly w-full py-3 rounded-2xl bg-gradient-to-r from-sky-400 to-blue-500 text-white font-display font-bold text-lg">
+            Play Odd Emoji! 🚀
           </button>
         </div>
 
         <!-- Card 2: Quick Math -->
-        <div class="bg-[#1e293b] border border-slate-700/80 rounded-2xl p-5 flex flex-col justify-between gap-5 hover:border-[#38bdf8]/60 transition shadow-lg">
+        <div class="bg-white border-4 border-emerald-300 rounded-3xl p-6 flex flex-col justify-between gap-5 hover:-translate-y-1.5 transition shadow-xl">
           <div class="space-y-3">
             <div class="flex items-center justify-between">
-              <span class="text-3xl">➕</span>
-              <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-800 text-[#38bdf8] border border-slate-700">
-                Best: <span id="home-best-math">0</span>
+              <span class="w-14 h-14 rounded-2xl bg-emerald-100 border-2 border-emerald-200 flex items-center justify-center text-3xl">➕</span>
+              <span class="text-xs font-extrabold px-3 py-1.5 rounded-full bg-yellow-100 text-amber-700 border-2 border-yellow-300">
+                🏆 Best: <span id="home-best-math">0</span>
               </span>
             </div>
-            <h2 class="text-xl font-bold text-slate-100">Quick Math</h2>
-            <p class="text-sm text-slate-400 leading-relaxed">
-              Add random pairs of numbers between 1 and 20. Keep your streak alive forever—one wrong answer ends the run.
+            <h2 class="font-display text-2xl font-bold text-emerald-800">Quick Math</h2>
+            <p class="text-sm text-slate-600 font-semibold leading-relaxed">
+              Pick your operators (<b>+, −, ×, ÷</b>)! Friendly integer answers keep the streak going until you miss one.
             </p>
           </div>
-          <button data-tab="math" class="w-full py-2.5 rounded-xl bg-[#38bdf8] hover:bg-sky-300 text-[#0f172a] font-bold text-sm transition active:scale-[0.98]">
-            Play Quick Math →
+          <button data-tab="math" class="btn-bubbly w-full py-3 rounded-2xl bg-gradient-to-r from-emerald-400 to-teal-500 text-white font-display font-bold text-lg">
+            Play Quick Math! 🧮
           </button>
         </div>
 
         <!-- Card 3: Memory Flip -->
-        <div class="bg-[#1e293b] border border-slate-700/80 rounded-2xl p-5 flex flex-col justify-between gap-5 hover:border-[#38bdf8]/60 transition shadow-lg">
+        <div class="bg-white border-4 border-purple-300 rounded-3xl p-6 flex flex-col justify-between gap-5 hover:-translate-y-1.5 transition shadow-xl">
           <div class="space-y-3">
             <div class="flex items-center justify-between">
-              <span class="text-3xl">🃏</span>
-              <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-800 text-[#38bdf8] border border-slate-700">
-                Best: <span id="home-best-memory">0</span>
+              <span class="w-14 h-14 rounded-2xl bg-purple-100 border-2 border-purple-200 flex items-center justify-center text-3xl">🃏</span>
+              <span class="text-xs font-extrabold px-3 py-1.5 rounded-full bg-yellow-100 text-amber-700 border-2 border-yellow-300">
+                🏆 Best: <span id="home-best-memory">0</span>
               </span>
             </div>
-            <h2 class="text-xl font-bold text-slate-100">Memory Flip</h2>
-            <p class="text-sm text-slate-400 leading-relaxed">
-              Flip cards to match pairs. Starts at 2×2 with 1 allowed mistake, growing +1 size and +1 mistake each round.
+            <h2 class="font-display text-2xl font-bold text-purple-800">Memory Flip</h2>
+            <p class="text-sm text-slate-600 font-semibold leading-relaxed">
+              Flip cards to match pairs! Starts at 2×2 with <b>1 mistake</b>, then grows +1×1 and adds <b>+2 mistakes</b> every round.
             </p>
           </div>
-          <button data-tab="memory" class="w-full py-2.5 rounded-xl bg-[#38bdf8] hover:bg-sky-300 text-[#0f172a] font-bold text-sm transition active:scale-[0.98]">
-            Play Memory Flip →
+          <button data-tab="memory" class="btn-bubbly w-full py-3 rounded-2xl bg-gradient-to-r from-purple-400 to-pink-500 text-white font-display font-bold text-lg">
+            Play Memory Flip! ✨
           </button>
         </div>
       </div>
     </section>
 
     <!-- ==================== GAME 1: ODD EMOJI OUT ==================== -->
-    <section id="view-emoji" class="hidden w-full max-w-[540px] flex flex-col gap-3.5">
-      <div class="bg-[#1e293b] border border-slate-700/80 rounded-xl px-4 py-3 grid grid-cols-4 gap-2 text-center shadow">
+    <section id="view-emoji" class="hidden w-full max-w-[560px] flex flex-col gap-3.5">
+      <div class="bg-white border-4 border-sky-300 rounded-2xl px-4 py-3 grid grid-cols-4 gap-2 text-center shadow-lg">
         <div>
-          <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Round</div>
-          <div class="text-lg font-bold text-[#38bdf8] tabular-nums" id="emoji-round">1</div>
+          <div class="text-[11px] uppercase tracking-wider text-sky-500 font-extrabold">Round</div>
+          <div class="font-display text-xl font-bold text-sky-800 tabular-nums" id="emoji-round">1</div>
         </div>
         <div>
-          <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Grid</div>
-          <div class="text-lg font-bold text-[#38bdf8] tabular-nums" id="emoji-grid-size">2×2</div>
+          <div class="text-[11px] uppercase tracking-wider text-purple-500 font-extrabold">Grid</div>
+          <div class="font-display text-xl font-bold text-purple-700 tabular-nums" id="emoji-grid-size">2×2</div>
         </div>
         <div>
-          <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Time</div>
-          <div class="text-lg font-bold text-[#38bdf8] tabular-nums"><span id="emoji-time-text">10.0</span>s</div>
+          <div class="text-[11px] uppercase tracking-wider text-pink-500 font-extrabold">Time</div>
+          <div class="font-display text-xl font-bold text-pink-600 tabular-nums"><span id="emoji-time-text">5.0</span>s</div>
         </div>
         <div>
-          <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Best</div>
-          <div class="text-lg font-bold text-emerald-400 tabular-nums" id="emoji-best">0</div>
+          <div class="text-[11px] uppercase tracking-wider text-amber-500 font-extrabold">Best</div>
+          <div class="font-display text-xl font-bold text-amber-600 tabular-nums" id="emoji-best">0</div>
         </div>
       </div>
 
-      <div class="w-full h-2.5 bg-[#1e293b] rounded-full overflow-hidden border border-slate-700/60">
-        <div id="emoji-timer-bar" class="h-full w-full bg-emerald-500 transition-colors duration-200"></div>
+      <!-- Colorful Timer Bar -->
+      <div class="w-full h-4 bg-white rounded-full overflow-hidden border-2 border-sky-300 p-0.5 shadow-inner">
+        <div id="emoji-timer-bar" class="h-full w-full rounded-full bg-gradient-to-r from-emerald-400 to-teal-400 transition-colors duration-200"></div>
       </div>
 
-      <div class="relative w-full aspect-square bg-[#1e293b] border border-slate-700/80 rounded-2xl p-2 shadow-xl">
-        <div id="emoji-grid" class="grid w-full h-full gap-1"></div>
+      <div class="relative w-full aspect-square bg-white border-4 border-sky-300 rounded-3xl p-2.5 shadow-xl">
+        <div id="emoji-grid" class="grid w-full h-full gap-1.5"></div>
 
         <!-- Overlay -->
-        <div id="emoji-overlay" class="absolute inset-0 bg-[#0f172a]/92 backdrop-blur-sm rounded-2xl flex flex-col items-center justify-center text-center p-6 gap-4 z-10">
-          <div class="text-4xl">👀</div>
-          <h2 id="emoji-overlay-title" class="text-2xl sm:text-3xl font-extrabold text-slate-100">Odd Emoji Out</h2>
-          <p id="emoji-overlay-message" class="text-slate-300 text-sm sm:text-base max-w-sm leading-relaxed">
-            Find the one different emoji before the 10-second timer runs out. Starts at 2×2 and grows by 1×1 each round forever.
+        <div id="emoji-overlay" class="absolute inset-0 bg-white/95 backdrop-blur-sm rounded-[20px] flex flex-col items-center justify-center text-center p-6 gap-4 z-10">
+          <div class="text-5xl animate-float">👀</div>
+          <h2 id="emoji-overlay-title" class="font-display text-3xl sm:text-4xl font-bold text-sky-900">Odd Emoji Out</h2>
+          <p id="emoji-overlay-message" class="text-slate-600 font-bold text-sm sm:text-base max-w-sm leading-relaxed">
+            Find the one silly different emoji! Round 1 starts with <b>5.0 seconds</b> on a 2×2 grid. Every round grows +1×1 and adds <b>+0.75 seconds</b>!
           </p>
-          <button id="emoji-start-btn" class="mt-1 px-7 py-3 rounded-xl bg-[#38bdf8] hover:bg-sky-300 text-[#0f172a] font-bold text-base transition active:scale-95 shadow-lg shadow-sky-500/20">
-            Start Game
+          <button id="emoji-start-btn" class="btn-bubbly mt-1 px-8 py-3.5 rounded-2xl bg-gradient-to-r from-sky-400 to-blue-500 text-white font-display font-bold text-xl">
+            Start Game! 🚀
           </button>
         </div>
       </div>
     </section>
 
     <!-- ==================== GAME 2: QUICK MATH ==================== -->
-    <section id="view-math" class="hidden w-full max-w-[480px] flex flex-col gap-4">
-      <div class="bg-[#1e293b] border border-slate-700/80 rounded-xl px-5 py-3 flex items-center justify-around text-center shadow">
+    <section id="view-math" class="hidden w-full max-w-[500px] flex flex-col gap-4">
+      <div class="bg-white border-4 border-emerald-300 rounded-2xl px-5 py-3 flex items-center justify-around text-center shadow-lg">
         <div>
-          <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Streak</div>
-          <div class="text-2xl font-extrabold text-[#38bdf8] tabular-nums" id="math-streak">0</div>
+          <div class="text-[11px] uppercase tracking-wider text-emerald-600 font-extrabold">Streak</div>
+          <div class="font-display text-3xl font-bold text-emerald-700 tabular-nums" id="math-streak">0</div>
         </div>
-        <div class="h-8 w-px bg-slate-700"></div>
+        <div class="h-9 w-1 rounded-full bg-emerald-100"></div>
         <div>
-          <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Best Streak</div>
-          <div class="text-2xl font-extrabold text-emerald-400 tabular-nums" id="math-best">0</div>
+          <div class="text-[11px] uppercase tracking-wider text-amber-500 font-extrabold">Best Streak</div>
+          <div class="font-display text-3xl font-bold text-amber-500 tabular-nums" id="math-best">0</div>
         </div>
       </div>
 
-      <div id="math-card" class="relative bg-[#1e293b] border-2 border-slate-700/80 rounded-2xl p-6 sm:p-8 flex flex-col items-center justify-center gap-6 shadow-xl transition-colors duration-200 min-h-[340px]">
-        <div class="text-xs font-semibold uppercase tracking-widest text-slate-400">Add the Numbers (1–20)</div>
+      <!-- Operator Selector Bar (Toggleable) -->
+      <div class="bg-white/95 border-4 border-emerald-200 rounded-2xl p-3 shadow-md">
+        <div class="text-center text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-2">
+          Choose Operators (at least 1):
+        </div>
+        <div class="grid grid-cols-4 gap-2" id="math-operator-toggles">
+          <button type="button" data-op="+" class="op-chip selected py-2 rounded-xl border-2 font-display font-bold text-xl">+</button>
+          <button type="button" data-op="-" class="op-chip selected py-2 rounded-xl border-2 font-display font-bold text-xl">−</button>
+          <button type="button" data-op="×" class="op-chip py-2 rounded-xl border-2 font-display font-bold text-xl">×</button>
+          <button type="button" data-op="÷" class="op-chip py-2 rounded-xl border-2 font-display font-bold text-xl">÷</button>
+        </div>
+      </div>
 
-        <div id="math-problem" class="text-5xl sm:text-6xl font-extrabold tracking-tight text-slate-100 tabular-nums">
+      <div id="math-card" class="relative bg-white border-4 border-emerald-300 rounded-3xl p-6 sm:p-8 flex flex-col items-center justify-center gap-5 shadow-xl transition-colors duration-200 min-h-[340px]">
+        <div class="text-xs font-extrabold uppercase tracking-widest text-emerald-600 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200" id="math-rule-hint">
+          + and − use numbers 1–20
+        </div>
+
+        <div id="math-problem" class="font-display text-5xl sm:text-6xl font-bold tracking-tight text-slate-800 tabular-nums">
           7 + 12 = ?
         </div>
 
@@ -345,66 +448,71 @@
             inputmode="numeric"
             placeholder="?"
             autocomplete="off"
-            class="flex-1 w-full bg-[#0f172a] border-2 border-slate-600 focus:border-[#38bdf8] rounded-xl px-4 py-3.5 text-center text-2xl font-bold text-slate-100 focus:outline-none transition"
+            class="flex-1 w-full bg-sky-50 border-4 border-sky-300 focus:border-emerald-400 rounded-2xl px-4 py-3.5 text-center font-display text-3xl font-bold text-slate-800 focus:outline-none transition"
           />
           <button
             id="math-submit-btn"
             type="button"
-            class="px-5 py-3.5 rounded-xl bg-[#38bdf8] hover:bg-sky-300 text-[#0f172a] font-bold text-base transition active:scale-95 shrink-0"
+            class="btn-bubbly px-6 py-3.5 rounded-2xl bg-gradient-to-r from-emerald-400 to-teal-500 text-white font-display font-bold text-xl shrink-0"
           >
-            Submit
+            Go!
           </button>
         </div>
 
-        <div id="math-feedback" class="h-6 text-sm font-bold text-center"></div>
+        <div id="math-feedback" class="h-7 text-base font-extrabold text-center"></div>
 
         <!-- Overlay -->
-        <div id="math-overlay" class="absolute inset-0 bg-[#0f172a]/92 backdrop-blur-sm rounded-2xl flex flex-col items-center justify-center text-center p-6 gap-4 z-10">
-          <div class="text-4xl">➕</div>
-          <h2 id="math-overlay-title" class="text-2xl sm:text-3xl font-extrabold text-slate-100">Quick Math</h2>
-          <p id="math-overlay-message" class="text-slate-300 text-sm sm:text-base max-w-sm leading-relaxed">
-            Solve endless addition problems using numbers between 1 and 20. Press Enter or click Submit. One wrong answer ends your streak!
+        <div id="math-overlay" class="absolute inset-0 bg-white/95 backdrop-blur-sm rounded-[20px] flex flex-col items-center justify-center text-center p-6 gap-4 z-10">
+          <div class="text-5xl animate-float">🧮</div>
+          <h2 id="math-overlay-title" class="font-display text-3xl sm:text-4xl font-bold text-emerald-800">Quick Math</h2>
+          <p id="math-overlay-message" class="text-slate-600 font-bold text-sm sm:text-base max-w-sm leading-relaxed">
+            Pick your favorite operators above and solve as many as you can! Press <b>Enter</b> or tap <b>Go!</b>. One oops ends your streak!
           </p>
-          <button id="math-start-btn" class="mt-1 px-7 py-3 rounded-xl bg-[#38bdf8] hover:bg-sky-300 text-[#0f172a] font-bold text-base transition active:scale-95 shadow-lg shadow-sky-500/20">
-            Start Game
+          <button id="math-start-btn" class="btn-bubbly mt-1 px-8 py-3.5 rounded-2xl bg-gradient-to-r from-emerald-400 to-teal-500 text-white font-display font-bold text-xl">
+            Start Game! 🎉
           </button>
         </div>
       </div>
     </section>
 
     <!-- ==================== GAME 3: MEMORY FLIP ==================== -->
-    <section id="view-memory" class="hidden w-full max-w-[540px] flex flex-col gap-3.5">
-      <div class="bg-[#1e293b] border border-slate-700/80 rounded-xl px-4 py-3 grid grid-cols-4 gap-2 text-center shadow">
+    <section id="view-memory" class="hidden w-full max-w-[560px] flex flex-col gap-3.5">
+      <div class="bg-white border-4 border-purple-300 rounded-2xl px-4 py-3 grid grid-cols-4 gap-2 text-center shadow-lg">
         <div>
-          <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Round</div>
-          <div class="text-lg font-bold text-[#38bdf8] tabular-nums" id="memory-round">1</div>
+          <div class="text-[11px] uppercase tracking-wider text-purple-500 font-extrabold">Round</div>
+          <div class="font-display text-xl font-bold text-purple-700 tabular-nums" id="memory-round">1</div>
         </div>
         <div>
-          <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Grid</div>
-          <div class="text-lg font-bold text-[#38bdf8] tabular-nums" id="memory-grid-size">2×2</div>
+          <div class="text-[11px] uppercase tracking-wider text-sky-500 font-extrabold">Grid</div>
+          <div class="font-display text-xl font-bold text-sky-700 tabular-nums" id="memory-grid-size">2×2</div>
         </div>
         <div>
-          <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Mistakes</div>
-          <div class="text-lg font-bold text-amber-400 tabular-nums" id="memory-mistakes">0 / 1</div>
+          <div class="text-[11px] uppercase tracking-wider text-pink-500 font-extrabold">Left</div>
+          <div class="font-display text-xl font-bold text-pink-600 tabular-nums" id="memory-mistakes">1 / 1</div>
         </div>
         <div>
-          <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Best</div>
-          <div class="text-lg font-bold text-emerald-400 tabular-nums" id="memory-best">0</div>
+          <div class="text-[11px] uppercase tracking-wider text-amber-500 font-extrabold">Best</div>
+          <div class="font-display text-xl font-bold text-amber-600 tabular-nums" id="memory-best">0</div>
         </div>
       </div>
 
-      <div class="relative w-full aspect-square bg-[#1e293b] border border-slate-700/80 rounded-2xl p-2 shadow-xl">
+      <!-- Visual Hearts / Stars Mistake Tracker -->
+      <div class="bg-white/90 border-2 border-purple-200 rounded-2xl px-4 py-2 flex items-center justify-center gap-1 flex-wrap min-h-[40px] shadow-sm" id="memory-hearts-bar">
+        <span class="text-xs font-extrabold text-purple-700 mr-1">Mistakes Left:</span>
+      </div>
+
+      <div class="relative w-full aspect-square bg-white border-4 border-purple-300 rounded-3xl p-2.5 shadow-xl">
         <div id="memory-grid" class="grid w-full h-full gap-1.5"></div>
 
         <!-- Overlay -->
-        <div id="memory-overlay" class="absolute inset-0 bg-[#0f172a]/92 backdrop-blur-sm rounded-2xl flex flex-col items-center justify-center text-center p-6 gap-4 z-10">
-          <div class="text-4xl">🃏</div>
-          <h2 id="memory-overlay-title" class="text-2xl sm:text-3xl font-extrabold text-slate-100">Memory Flip</h2>
-          <p id="memory-overlay-message" class="text-slate-300 text-sm sm:text-base max-w-sm leading-relaxed">
-            Flip cards to find matching pairs. Starts at 2×2 with 1 mistake allowed. Each round adds +1 width, +1 height, and +1 allowed mistake. Odd grids include a free ⭐ Wild tile!
+        <div id="memory-overlay" class="absolute inset-0 bg-white/95 backdrop-blur-sm rounded-[20px] flex flex-col items-center justify-center text-center p-6 gap-4 z-10">
+          <div class="text-5xl animate-float">🃏</div>
+          <h2 id="memory-overlay-title" class="font-display text-3xl sm:text-4xl font-bold text-purple-800">Memory Flip</h2>
+          <p id="memory-overlay-message" class="text-slate-600 font-bold text-sm sm:text-base max-w-sm leading-relaxed">
+            Flip cards to find matching pairs! Starts at 2×2 with <b>1 mistake</b> allowed. Every round grows +1×1 and adds <b>+2 mistakes</b> (1, 3, 5, 7...). Odd grids get a free ⭐ Wild tile!
           </p>
-          <button id="memory-start-btn" class="mt-1 px-7 py-3 rounded-xl bg-[#38bdf8] hover:bg-sky-300 text-[#0f172a] font-bold text-base transition active:scale-95 shadow-lg shadow-sky-500/20">
-            Start Game
+          <button id="memory-start-btn" class="btn-bubbly mt-1 px-8 py-3.5 rounded-2xl bg-gradient-to-r from-purple-400 to-pink-500 text-white font-display font-bold text-xl">
+            Start Game! ✨
           </button>
         </div>
       </div>
@@ -412,18 +520,41 @@
 
   </main>
 
-  <footer class="py-4 text-center text-xs text-slate-500">
-    All best scores are saved automatically in your browser's localStorage.
+  <footer class="py-4 text-center text-xs font-bold text-slate-600">
+    🌈 Best scores are saved automatically right in your browser!
   </footer>
 
   <script>
     // =========================================================================
+    // CONFETTI CELEBRATION (Soundless visual celebration!)
+    // =========================================================================
+    const confettiLayer = document.getElementById("confetti-layer");
+    const CONFETTI_COLORS = ["#38bdf8", "#facc15", "#4ade80", "#fb7185", "#c084fc", "#fb923c"];
+
+    function triggerConfetti(count = 24) {
+      for (let i = 0; i < count; i++) {
+        const piece = document.createElement("div");
+        piece.className = "confetti-piece";
+        piece.style.left = `${Math.random() * 100}vw`;
+        piece.style.backgroundColor = CONFETTI_COLORS[Math.floor(Math.random() * CONFETTI_COLORS.length)];
+        piece.style.width = `${8 + Math.random() * 8}px`;
+        piece.style.height = `${8 + Math.random() * 8}px`;
+        piece.style.borderRadius = Math.random() < 0.5 ? "50%" : "4px";
+        const duration = 1.1 + Math.random() * 0.9;
+        piece.style.animationDuration = `${duration}s`;
+        piece.style.animationDelay = `${Math.random() * 0.15}s`;
+        confettiLayer.appendChild(piece);
+        setTimeout(() => piece.remove(), (duration + 0.3) * 1000);
+      }
+    }
+
+    // =========================================================================
     // STORAGE & NAVIGATION HUB
     // =========================================================================
     const STORAGE_KEYS = {
-      emoji: "arcade_best_emoji",
-      math: "arcade_best_math",
-      memory: "arcade_best_memory"
+      emoji: "arcade_kids_best_emoji",
+      math: "arcade_kids_best_math",
+      memory: "arcade_kids_best_memory"
     };
 
     const views = {
@@ -442,7 +573,6 @@
     }
 
     function switchTab(tabName) {
-      // Stop Odd Emoji timer when leaving its tab
       if (tabName !== "emoji") {
         stopEmojiTimer();
       }
@@ -476,11 +606,10 @@
     document.querySelectorAll("[data-tab]").forEach(el => {
       el.addEventListener("click", () => switchTab(el.dataset.tab));
     });
-
     document.getElementById("brand-home-btn").addEventListener("click", () => switchTab("home"));
 
     // =========================================================================
-    // GAME 1: ODD EMOJI OUT
+    // GAME 1: ODD EMOJI OUT (Starts at 5.0s, +0.75s every round!)
     // =========================================================================
     const EMOJI_PAIRS = [
       ["😀", "😃"], ["😄", "😁"], ["😆", "😅"], ["😊", "☺️"], ["😉", "😌"],
@@ -494,7 +623,9 @@
       ["⚽", "🏀"], ["🎾", "🥎"], ["🎲", "🎯"], ["🎸", "🎻"], ["🎧", "🎤"]
     ];
 
-    const EMOJI_ROUND_TIME = 10000;
+    const EMOJI_BASE_TIME_MS = 5000;   // Round 1: 5.0 seconds
+    const EMOJI_STEP_TIME_MS = 750;    // +0.75 seconds per round
+
     const emojiGridEl = document.getElementById("emoji-grid");
     const emojiRoundEl = document.getElementById("emoji-round");
     const emojiGridSizeEl = document.getElementById("emoji-grid-size");
@@ -507,15 +638,20 @@
     const emojiStartBtn = document.getElementById("emoji-start-btn");
 
     let emojiRound = 1;
+    let emojiCurrentMaxTime = EMOJI_BASE_TIME_MS;
     let emojiBest = Number(localStorage.getItem(STORAGE_KEYS.emoji)) || 0;
     let emojiOddIndex = -1;
     let emojiTimerId = null;
     let emojiEndTime = 0;
-    let emojiRemainingPaused = EMOJI_ROUND_TIME;
+    let emojiRemainingPaused = EMOJI_BASE_TIME_MS;
     let isEmojiPlaying = false;
     let lastEmojiPairIdx = -1;
 
     emojiBestEl.textContent = emojiBest;
+
+    function getEmojiRoundTime(roundNum) {
+      return EMOJI_BASE_TIME_MS + (roundNum - 1) * EMOJI_STEP_TIME_MS;
+    }
 
     function startEmojiGame() {
       emojiRound = 1;
@@ -535,18 +671,19 @@
     }
 
     function updateEmojiFontSize(dimension) {
-      const gap = dimension > 12 ? 2 : 4;
+      const gap = dimension > 12 ? 2 : 5;
       emojiGridEl.style.gap = `${gap}px`;
       const gridWidth = emojiGridEl.clientWidth;
       if (gridWidth <= 0) return;
       const cellSize = (gridWidth - gap * (dimension - 1)) / dimension;
-      const fontSize = Math.max(8, Math.floor(cellSize * 0.62));
+      const fontSize = Math.max(8, Math.floor(cellSize * 0.6));
       emojiGridEl.style.fontSize = `${fontSize}px`;
     }
 
     function nextEmojiRound() {
       const dimension = emojiRound + 1;
       const totalCells = dimension * dimension;
+      emojiCurrentMaxTime = getEmojiRoundTime(emojiRound);
 
       emojiRoundEl.textContent = emojiRound;
       emojiGridSizeEl.textContent = `${dimension}×${dimension}`;
@@ -569,7 +706,7 @@
         emojiGridEl.appendChild(cell);
       }
 
-      startEmojiTimer(EMOJI_ROUND_TIME);
+      startEmojiTimer(emojiCurrentMaxTime);
     }
 
     function startEmojiTimer(duration) {
@@ -583,9 +720,9 @@
         updateEmojiTimerUI(remaining);
 
         if (remaining <= 0) {
-          endEmojiGame("Time's up!", null);
+          endEmojiGame("⏰ Time's up!", null);
         }
-      }, 50);
+      }, 40);
     }
 
     function stopEmojiTimer() {
@@ -603,16 +740,16 @@
     }
 
     function updateEmojiTimerUI(remaining) {
-      const pct = (remaining / EMOJI_ROUND_TIME) * 100;
+      const pct = Math.min(100, (remaining / emojiCurrentMaxTime) * 100);
       emojiTimerBarEl.style.width = `${pct}%`;
-      emojiTimeTextEl.textContent = (remaining / 1000).toFixed(1);
+      emojiTimeTextEl.textContent = (remaining / 1000).toFixed(2).replace(/\.00$/, ".0");
 
       if (pct > 50) {
-        emojiTimerBarEl.style.backgroundColor = "#22c55e";
+        emojiTimerBarEl.style.background = "linear-gradient(90deg, #4ade80, #2dd4bf)";
       } else if (pct > 25) {
-        emojiTimerBarEl.style.backgroundColor = "#eab308";
+        emojiTimerBarEl.style.background = "linear-gradient(90deg, #facc15, #fb923c)";
       } else {
-        emojiTimerBarEl.style.backgroundColor = "#ef4444";
+        emojiTimerBarEl.style.background = "linear-gradient(90deg, #fb7185, #f43f5e)";
       }
     }
 
@@ -624,13 +761,14 @@
       if (clickedIndex === emojiOddIndex) {
         e.currentTarget.classList.add("correct");
         isEmojiPlaying = false;
+        triggerConfetti(14);
         setTimeout(() => {
           emojiRound++;
           isEmojiPlaying = true;
           nextEmojiRound();
-        }, 250);
+        }, 280);
       } else {
-        endEmojiGame("Wrong emoji!", e.currentTarget);
+        endEmojiGame("Oops! Wrong emoji!", e.currentTarget);
       }
     }
 
@@ -651,9 +789,9 @@
       if (cells[emojiOddIndex]) cells[emojiOddIndex].classList.add("correct");
 
       setTimeout(() => {
-        emojiOverlayTitleEl.textContent = "Game Over";
-        emojiOverlayMsgEl.textContent = `${reason} You reached a ${emojiRound + 1}×${emojiRound + 1} grid and cleared ${score} round${score === 1 ? "" : "s"}. Best: ${emojiBest}.`;
-        emojiStartBtn.textContent = "Play Again";
+        emojiOverlayTitleEl.textContent = score >= 3 ? "Awesome Try! 🎉" : "Good Try! 😊";
+        emojiOverlayMsgEl.innerHTML = `${reason} You reached a <b>${emojiRound + 1}×${emojiRound + 1}</b> grid and cleared <b>${score}</b> round${score === 1 ? "" : "s"}. Best: <b>${emojiBest}</b>.`;
+        emojiStartBtn.textContent = "Play Again! 🔄";
         emojiOverlayEl.classList.remove("hidden");
       }, 650);
     }
@@ -661,11 +799,12 @@
     emojiStartBtn.addEventListener("click", startEmojiGame);
 
     // =========================================================================
-    // GAME 2: QUICK MATH
+    // GAME 2: QUICK MATH (Operator Toggles: + - × ÷, Default + & -)
     // =========================================================================
     const mathStreakEl = document.getElementById("math-streak");
     const mathBestEl = document.getElementById("math-best");
     const mathCardEl = document.getElementById("math-card");
+    const mathRuleHintEl = document.getElementById("math-rule-hint");
     const mathProblemEl = document.getElementById("math-problem");
     const mathInputEl = document.getElementById("math-input");
     const mathSubmitBtn = document.getElementById("math-submit-btn");
@@ -674,16 +813,43 @@
     const mathOverlayTitleEl = document.getElementById("math-overlay-title");
     const mathOverlayMsgEl = document.getElementById("math-overlay-message");
     const mathStartBtn = document.getElementById("math-start-btn");
+    const opButtons = document.querySelectorAll("#math-operator-toggles .op-chip");
 
+    let selectedOperators = new Set(["+", "-"]);
     let mathStreak = 0;
     let mathBest = Number(localStorage.getItem(STORAGE_KEYS.math)) || 0;
     let mathA = 0;
     let mathB = 0;
+    let mathOp = "+";
     let mathAnswer = 0;
     let isMathPlaying = false;
     let isMathTransitioning = false;
 
     mathBestEl.textContent = mathBest;
+
+    opButtons.forEach(btn => {
+      btn.addEventListener("click", () => {
+        const op = btn.dataset.op;
+        if (selectedOperators.has(op)) {
+          // Prevent unselecting the very last operator
+          if (selectedOperators.size === 1) {
+            btn.classList.add("animate-shake");
+            setTimeout(() => btn.classList.remove("animate-shake"), 350);
+            return;
+          }
+          selectedOperators.delete(op);
+          btn.classList.remove("selected");
+        } else {
+          selectedOperators.add(op);
+          btn.classList.add("selected");
+        }
+
+        // If actively playing, update current problem immediately to match new selection
+        if (isMathPlaying && !isMathTransitioning) {
+          generateMathProblem();
+        }
+      });
+    });
 
     function startMathGame() {
       mathStreak = 0;
@@ -696,10 +862,37 @@
     }
 
     function generateMathProblem() {
-      mathA = Math.floor(Math.random() * 20) + 1;
-      mathB = Math.floor(Math.random() * 20) + 1;
-      mathAnswer = mathA + mathB;
-      mathProblemEl.textContent = `${mathA} + ${mathB} = ?`;
+      const opsArray = Array.from(selectedOperators);
+      mathOp = opsArray[Math.floor(Math.random() * opsArray.length)];
+
+      if (mathOp === "+") {
+        mathA = Math.floor(Math.random() * 20) + 1;
+        mathB = Math.floor(Math.random() * 20) + 1;
+        mathAnswer = mathA + mathB;
+        mathRuleHintEl.textContent = "➕ Addition (numbers 1–20)";
+      } else if (mathOp === "-") {
+        const n1 = Math.floor(Math.random() * 20) + 1;
+        const n2 = Math.floor(Math.random() * 20) + 1;
+        mathA = Math.max(n1, n2);
+        mathB = Math.min(n1, n2);
+        mathAnswer = mathA - mathB;
+        mathRuleHintEl.textContent = "➖ Subtraction (numbers 1–20)";
+      } else if (mathOp === "×") {
+        mathA = Math.floor(Math.random() * 10) + 1;
+        mathB = Math.floor(Math.random() * 10) + 1;
+        mathAnswer = mathA * mathB;
+        mathRuleHintEl.textContent = "✖️ Multiplication (numbers 1–10)";
+      } else if (mathOp === "÷") {
+        // Dividend and divisor both between 1 and 20, exact integer quotient
+        mathB = Math.floor(Math.random() * 20) + 1;
+        const maxQuotient = Math.floor(20 / mathB);
+        mathAnswer = Math.floor(Math.random() * maxQuotient) + 1;
+        mathA = mathB * mathAnswer;
+        mathRuleHintEl.textContent = "➗ Division (1–20, whole numbers!)";
+      }
+
+      const displayOp = mathOp === "-" ? "−" : mathOp;
+      mathProblemEl.textContent = `${mathA} ${displayOp} ${mathB} = ?`;
       mathInputEl.value = "";
       mathInputEl.focus();
     }
@@ -712,6 +905,7 @@
 
       const userAns = Number(raw);
       isMathTransitioning = true;
+      const displayOp = mathOp === "-" ? "−" : mathOp;
 
       if (userAns === mathAnswer) {
         mathStreak++;
@@ -723,31 +917,35 @@
           updateHomeBestScores();
         }
 
-        mathCardEl.classList.remove("border-slate-700/80");
-        mathCardEl.classList.add("border-emerald-500", "bg-emerald-500/10", "animate-pop");
-        mathFeedbackEl.className = "h-6 text-sm font-bold text-center text-emerald-400";
-        mathFeedbackEl.textContent = `✓ Correct! ${mathA} + ${mathB} = ${mathAnswer}`;
+        mathCardEl.classList.remove("border-emerald-300");
+        mathCardEl.classList.add("border-emerald-500", "bg-emerald-50", "animate-pop");
+        mathFeedbackEl.className = "h-7 text-base font-extrabold text-center text-emerald-600";
+        const praises = ["Awesome!", "Super!", "You got it!", "Brilliant!", "Way to go!"];
+        const praise = praises[Math.floor(Math.random() * praises.length)];
+        mathFeedbackEl.textContent = `🌟 ${praise} ${mathA} ${displayOp} ${mathB} = ${mathAnswer}`;
+
+        if (mathStreak % 5 === 0) triggerConfetti(22);
 
         setTimeout(() => {
-          mathCardEl.classList.remove("border-emerald-500", "bg-emerald-500/10", "animate-pop");
-          mathCardEl.classList.add("border-slate-700/80");
+          mathCardEl.classList.remove("border-emerald-500", "bg-emerald-50", "animate-pop");
+          mathCardEl.classList.add("border-emerald-300");
           mathFeedbackEl.textContent = "";
           isMathTransitioning = false;
           generateMathProblem();
-        }, 320);
+        }, 380);
       } else {
         isMathPlaying = false;
-        mathCardEl.classList.remove("border-slate-700/80");
-        mathCardEl.classList.add("border-rose-500", "bg-rose-500/10", "animate-shake");
-        mathFeedbackEl.className = "h-6 text-sm font-bold text-center text-rose-400";
-        mathFeedbackEl.textContent = `✕ Wrong! ${mathA} + ${mathB} = ${mathAnswer}`;
+        mathCardEl.classList.remove("border-emerald-300");
+        mathCardEl.classList.add("border-rose-400", "bg-rose-50", "animate-shake");
+        mathFeedbackEl.className = "h-7 text-base font-extrabold text-center text-rose-600";
+        mathFeedbackEl.textContent = `Oops! ${mathA} ${displayOp} ${mathB} = ${mathAnswer}`;
 
         setTimeout(() => {
-          mathCardEl.classList.remove("border-rose-500", "bg-rose-500/10", "animate-shake");
-          mathCardEl.classList.add("border-slate-700/80");
-          mathOverlayTitleEl.textContent = "Game Over";
-          mathOverlayMsgEl.textContent = `The correct answer was ${mathAnswer} (${mathA} + ${mathB}). You reached a streak of ${mathStreak}. Best: ${mathBest}.`;
-          mathStartBtn.textContent = "Play Again";
+          mathCardEl.classList.remove("border-rose-400", "bg-rose-50", "animate-shake");
+          mathCardEl.classList.add("border-emerald-300");
+          mathOverlayTitleEl.textContent = mathStreak >= 5 ? "Super Streak! 🎉" : "Good Try! 😊";
+          mathOverlayMsgEl.innerHTML = `The answer was <b>${mathAnswer}</b> (${mathA} ${displayOp} ${mathB}).<br>Your streak: <b>${mathStreak}</b> • Best: <b>${mathBest}</b>.`;
+          mathStartBtn.textContent = "Play Again! 🔄";
           mathOverlayEl.classList.remove("hidden");
           isMathTransitioning = false;
         }, 900);
@@ -763,22 +961,23 @@
     mathStartBtn.addEventListener("click", startMathGame);
 
     // =========================================================================
-    // GAME 3: MEMORY FLIP
+    // GAME 3: MEMORY FLIP (Starts at 2x2 with 1 mistake, +2 mistakes per round!)
     // =========================================================================
     const MEMORY_EMOJIS = [
       "🐶","🐱","🐭","🐹","🐰","🦊","🐻","🐼","🐨","🐯","🦁","🐮","🐷","🐸","🐵",
-      "🦄","🐝","🐛","🦋","🐌","🐞","🐢","🐍","🐙","🦑","🐬","🐳","🦈","CRO","🦩",
+      "🦄","🐝","🐛","🦋","🐌","🐞","🐢","🐍","🐙","🦑","🐬","🐳","🦈","🦩","🐧",
       "🍎","🍐","🍊","🍋","🍌","🍉","🍇","🍓","🫐","🍒","🍑","🥭","🍍","🥥","🥝",
-      "🥑","🍆","🥦","🌽","🥕","🍕","🍔","🍟","🌭","🍩","🍪","🎂","🍰","🧁","🍫",
+      "🥑","🥦","🌽","🥕","🍕","🍔","🍟","🌭","🍩","🍪","🎂","🍰","🧁","🍫","🍦",
       "⚽","🏀","🏈","⚾","🎾","🏐","🎱","🏓","🏸","🎯","🎮","🎲","🎸","🎹","🎺",
       "🚗","🚕","🚌","🚑","🚒","✈️","🚀","🛸","⛵","🚁","🚲","⏰","💡","🔑","💎",
       "🔥","💧","🌈","☀️","🌙","⚡","❄️","🌸","🌺","🌻","🌴","🍄","🌵","🍀","🎃"
-    ].filter(e => e !== "CRO"); // clean fallback safety
+    ];
 
     const memoryGridEl = document.getElementById("memory-grid");
     const memoryRoundEl = document.getElementById("memory-round");
     const memoryGridSizeEl = document.getElementById("memory-grid-size");
     const memoryMistakesEl = document.getElementById("memory-mistakes");
+    const memoryHeartsBarEl = document.getElementById("memory-hearts-bar");
     const memoryBestEl = document.getElementById("memory-best");
     const memoryOverlayEl = document.getElementById("memory-overlay");
     const memoryOverlayTitleEl = document.getElementById("memory-overlay-title");
@@ -832,7 +1031,8 @@
       memoryTotalPairs = Math.floor(totalCells / 2);
       memoryMatchedPairs = 0;
       memoryMistakesUsed = 0;
-      memoryMistakesAllowed = memoryRound; // Round 1: 1, Round 2: 2, Round 3: 3...
+      // Round 1: 1 mistake, Round 2: 3 mistakes, Round 3: 5 mistakes (+2 each round!)
+      memoryMistakesAllowed = 1 + (memoryRound - 1) * 2;
       memoryFlippedCards = [];
       isMemoryLocked = false;
 
@@ -840,7 +1040,6 @@
       memoryGridSizeEl.textContent = `${dimension}×${dimension}`;
       updateMemoryMistakesUI();
 
-      // Build emoji pool (repeat shuffled pool only if grid grows very large)
       let emojiPool = shuffle(MEMORY_EMOJIS);
       while (emojiPool.length < memoryTotalPairs) {
         emojiPool = emojiPool.concat(shuffle(MEMORY_EMOJIS));
@@ -848,7 +1047,6 @@
       const chosen = emojiPool.slice(0, memoryTotalPairs);
       let deck = shuffle([...chosen, ...chosen]);
 
-      // Insert free pre-revealed WILD star in center for odd grids
       const wildIndex = hasWild ? Math.floor(totalCells / 2) : -1;
       if (hasWild) {
         deck.splice(wildIndex, 0, "⭐");
@@ -870,7 +1068,7 @@
 
         card.innerHTML = `
           <div class="memory-card-inner">
-            <div class="memory-card-front" style="font-size: 0.65em;">?</div>
+            <div class="memory-card-front" style="font-size: 0.6em;">?</div>
             <div class="memory-card-back">${symbol}</div>
           </div>
         `;
@@ -884,11 +1082,25 @@
     }
 
     function updateMemoryMistakesUI() {
-      memoryMistakesEl.textContent = `${memoryMistakesUsed} / ${memoryMistakesAllowed}`;
-      if (memoryMistakesUsed >= memoryMistakesAllowed) {
-        memoryMistakesEl.className = "text-lg font-bold text-rose-400 tabular-nums";
+      const remaining = Math.max(0, memoryMistakesAllowed - memoryMistakesUsed);
+      memoryMistakesEl.textContent = `${remaining} / ${memoryMistakesAllowed}`;
+
+      if (remaining === 0) {
+        memoryMistakesEl.className = "font-display text-xl font-bold text-rose-500 tabular-nums";
       } else {
-        memoryMistakesEl.className = "text-lg font-bold text-amber-400 tabular-nums";
+        memoryMistakesEl.className = "font-display text-xl font-bold text-pink-600 tabular-nums";
+      }
+
+      // Render heart icons (cap visual hearts at 12 to keep tidy on very high rounds)
+      const maxIcons = 12;
+      if (memoryMistakesAllowed <= maxIcons) {
+        let html = `<span class="text-xs font-extrabold text-purple-700 mr-1">Chances:</span>`;
+        for (let i = 0; i < memoryMistakesAllowed; i++) {
+          html += `<span class="text-base leading-none">${i < remaining ? "💖" : "🤍"}</span>`;
+        }
+        memoryHeartsBarEl.innerHTML = html;
+      } else {
+        memoryHeartsBarEl.innerHTML = `<span class="text-xs font-extrabold text-purple-700">💖 ${remaining} of ${memoryMistakesAllowed} mistakes left!</span>`;
       }
     }
 
@@ -923,11 +1135,12 @@
                 updateHomeBestScores();
               }
 
+              triggerConfetti(28);
               isMemoryLocked = true;
               setTimeout(() => {
                 memoryRound++;
                 nextMemoryRound();
-              }, 600);
+              }, 700);
             }
           }, 260);
         } else {
@@ -947,9 +1160,9 @@
                 memoryBestEl.textContent = memoryBest;
                 updateHomeBestScores();
               }
-              memoryOverlayTitleEl.textContent = "Game Over";
-              memoryOverlayMsgEl.textContent = `Out of mistakes! You reached Round ${memoryRound} (${memoryRound + 1}×${memoryRound + 1}), matched ${memoryTotalPairsSession} total pair${memoryTotalPairsSession === 1 ? "" : "s"}, and your best is ${memoryBest} round${memoryBest === 1 ? "" : "s"} cleared.`;
-              memoryStartBtn.textContent = "Play Again";
+              memoryOverlayTitleEl.textContent = roundsCleared >= 2 ? "Great Memory! 🎉" : "Good Try! 😊";
+              memoryOverlayMsgEl.innerHTML = `Out of mistakes! You reached Round <b>${memoryRound}</b> (${memoryRound + 1}×${memoryRound + 1}), matched <b>${memoryTotalPairsSession}</b> total pair${memoryTotalPairsSession === 1 ? "" : "s"}, and your best is <b>${memoryBest}</b> round${memoryBest === 1 ? "" : "s"} cleared.`;
+              memoryStartBtn.textContent = "Play Again! 🔄";
               memoryOverlayEl.classList.remove("hidden");
             }, 650);
           } else {
