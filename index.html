@@ -609,6 +609,11 @@
         <!-- Clue Box -->
         <div id="spelling-clue" class="min-h-[28px] px-4 py-1.5 rounded-full bg-amber-50 border-2 border-amber-200 text-amber-800 font-bold text-xs sm:text-sm text-center hidden"></div>
 
+        <!-- Tries Left Indicator -->
+        <div id="spelling-tries" class="text-xs sm:text-sm font-extrabold px-3 py-1 rounded-full bg-sky-50 border-2 border-sky-200 text-sky-700">
+          Tries left: 2
+        </div>
+
         <!-- Live Letter Slots -->
         <div id="spelling-slots" class="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 my-1"></div>
 
@@ -1358,6 +1363,7 @@
     const spellingCardEl = document.getElementById("spelling-card");
     const spellingEmojiEl = document.getElementById("spelling-emoji");
     const spellingClueEl = document.getElementById("spelling-clue");
+    const spellingTriesEl = document.getElementById("spelling-tries");
     const spellingSlotsEl = document.getElementById("spelling-slots");
     const spellingInputEl = document.getElementById("spelling-input");
     const spellingHintBtn = document.getElementById("spelling-hint-btn");
@@ -1373,11 +1379,23 @@
     let spellingCurrent = null;
     let spellingCurrentTier = "easy";
     let spellingHintIndices = new Set();
+    let spellingTriesLeft = 2;
     let spellingPools = { easy: [], medium: [], hard: [] };
     let isSpellingPlaying = false;
     let isSpellingTransitioning = false;
 
     spellingBestEl.textContent = spellingBest;
+
+    function updateSpellingTriesUI() {
+      spellingTriesEl.textContent = `Tries left: ${spellingTriesLeft}`;
+      if (spellingTriesLeft === 2) {
+        spellingTriesEl.className = "text-xs sm:text-sm font-extrabold px-3 py-1 rounded-full bg-sky-50 border-2 border-sky-200 text-sky-700";
+      } else if (spellingTriesLeft === 1) {
+        spellingTriesEl.className = "text-xs sm:text-sm font-extrabold px-3 py-1 rounded-full bg-amber-100 border-2 border-amber-300 text-amber-800";
+      } else {
+        spellingTriesEl.className = "text-xs sm:text-sm font-extrabold px-3 py-1 rounded-full bg-rose-100 border-2 border-rose-300 text-rose-700";
+      }
+    }
 
     function refillSpellingPool(tier) {
       spellingPools[tier] = shuffle(SPELLING_WORDS[tier]);
@@ -1410,6 +1428,8 @@
 
       spellingCurrent = spellingPools[spellingCurrentTier].pop();
       spellingHintIndices = new Set();
+      spellingTriesLeft = 2;
+      updateSpellingTriesUI();
 
       // Update Tier Badge
       if (spellingCurrentTier === "easy") {
@@ -1479,6 +1499,15 @@
         if (status === "correct") {
           slot.textContent = word[i];
           slot.classList.add("correct");
+        } else if (status === "compare") {
+          // Highlight matching letters green and incorrect/missing letters red
+          const typedChar = cleanTyped[i] || "";
+          slot.textContent = typedChar || "_";
+          if (typedChar === word[i]) {
+            slot.classList.add("correct");
+          } else {
+            slot.classList.add("wrong");
+          }
         } else if (status === "wrong") {
           slot.textContent = word[i];
           slot.classList.add("wrong");
@@ -1524,10 +1553,10 @@
       const typed = spellingInputEl.value.trim().toUpperCase().replace(/[^A-Z]/g, "");
       if (typed === "") return;
 
-      isSpellingTransitioning = true;
       const target = spellingCurrent.word;
 
       if (typed === target) {
+        isSpellingTransitioning = true;
         spellingStreak++;
         spellingStreakEl.textContent = spellingStreak;
         if (spellingStreak > spellingBest) {
@@ -1551,22 +1580,39 @@
           nextSpellingRound();
         }, 700);
       } else {
-        isSpellingPlaying = false;
-        renderSpellingSlots(target, "wrong");
-        spellingCardEl.classList.remove("border-orange-300");
-        spellingCardEl.classList.add("border-rose-400", "bg-rose-50", "animate-shake");
-        spellingFeedbackEl.className = "h-7 text-base font-extrabold text-center text-rose-600";
-        spellingFeedbackEl.textContent = `Good try! The spelling is ${target}.`;
+        spellingTriesLeft--;
+        updateSpellingTriesUI();
 
-        setTimeout(() => {
-          spellingCardEl.classList.remove("border-rose-400", "bg-rose-50", "animate-shake");
-          spellingCardEl.classList.add("border-orange-300");
-          spellingOverlayTitleEl.textContent = spellingStreak >= 5 ? "Super Speller! 🎉" : "Good Try! 😊";
-          spellingOverlayMsgEl.innerHTML = `${spellingCurrent.emoji} The correct spelling was <b>${target}</b>.<br>Your streak: <b>${spellingStreak}</b> • Best: <b>${spellingBest}</b>.`;
-          spellingStartBtn.textContent = "Play Again! 🔄";
-          spellingOverlayEl.classList.remove("hidden");
-          isSpellingTransitioning = false;
-        }, 1050);
+        if (spellingTriesLeft > 0) {
+          // First wrong try: highlight matching letters green, wrong letters red, allow 1 retry
+          renderSpellingSlots(typed, "compare");
+          spellingCardEl.classList.add("animate-shake");
+          spellingFeedbackEl.className = "h-7 text-sm sm:text-base font-extrabold text-center text-rose-600";
+          spellingFeedbackEl.textContent = "Not quite! Check the red letters and try 1 more time!";
+          setTimeout(() => {
+            spellingCardEl.classList.remove("animate-shake");
+          }, 400);
+          spellingInputEl.focus();
+        } else {
+          // Second wrong try: end the game and reveal the correct spelling
+          isSpellingTransitioning = true;
+          isSpellingPlaying = false;
+          renderSpellingSlots(typed, "compare");
+          spellingCardEl.classList.remove("border-orange-300");
+          spellingCardEl.classList.add("border-rose-400", "bg-rose-50", "animate-shake");
+          spellingFeedbackEl.className = "h-7 text-base font-extrabold text-center text-rose-600";
+          spellingFeedbackEl.textContent = `Good try! The spelling is ${target}.`;
+
+          setTimeout(() => {
+            spellingCardEl.classList.remove("border-rose-400", "bg-rose-50", "animate-shake");
+            spellingCardEl.classList.add("border-orange-300");
+            spellingOverlayTitleEl.textContent = spellingStreak >= 5 ? "Super Speller! 🎉" : "Good Try! 😊";
+            spellingOverlayMsgEl.innerHTML = `${spellingCurrent.emoji} The correct spelling was <b>${target}</b>.<br>Your streak: <b>${spellingStreak}</b> • Best: <b>${spellingBest}</b>.`;
+            spellingStartBtn.textContent = "Play Again! 🔄";
+            spellingOverlayEl.classList.remove("hidden");
+            isSpellingTransitioning = false;
+          }, 1050);
+        }
       }
     }
 
