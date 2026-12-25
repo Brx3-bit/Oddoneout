@@ -26,7 +26,7 @@
 
     .container {
       width: 100%;
-      max-width: 520px;
+      max-width: 540px;
       display: flex;
       flex-direction: column;
       gap: 14px;
@@ -74,8 +74,6 @@
 
     .grid {
       display: grid;
-      grid-template-columns: repeat(10, 1fr);
-      grid-template-rows: repeat(10, 1fr);
       gap: 4px;
       width: 100%;
       height: 100%;
@@ -88,14 +86,18 @@
       background: #334155;
       border: none;
       border-radius: 6px;
-      font-size: clamp(1.1rem, 4.5vw, 1.85rem);
       cursor: pointer;
+      min-width: 0;
+      min-height: 0;
+      line-height: 1;
+      overflow: hidden;
       transition: transform 0.08s ease, background-color 0.15s ease;
     }
 
     .cell:hover {
       background: #475569;
       transform: scale(1.06);
+      z-index: 1;
     }
 
     .cell:active {
@@ -122,6 +124,7 @@
       text-align: center;
       padding: 24px;
       gap: 16px;
+      z-index: 10;
     }
 
     .overlay.hidden {
@@ -165,6 +168,7 @@
   <div class="container">
     <div class="header">
       <div class="stat">Round: <span id="round">1</span></div>
+      <div class="stat">Grid: <span id="grid-size">2×2</span></div>
       <div class="stat">Time: <span id="time-text">10.0</span>s</div>
       <div class="stat">Best: <span id="best">0</span></div>
     </div>
@@ -178,7 +182,7 @@
 
       <div class="overlay" id="overlay">
         <h1 id="overlay-title">Odd Emoji Out</h1>
-        <p id="overlay-message">Find the one different emoji in the 10×10 grid before the 10-second timer runs out. One wrong click or timeout ends the run.</p>
+        <p id="overlay-message">Start at 2×2. Find the odd emoji within 10 seconds to advance—the grid grows by 1×1 every round until you fail.</p>
         <button class="btn" id="start-btn">Start Game</button>
       </div>
     </div>
@@ -198,10 +202,10 @@
     ];
 
     const ROUND_TIME = 10000; // 10 seconds in ms
-    const GRID_SIZE = 100;    // 10x10
 
     const gridEl = document.getElementById("grid");
     const roundEl = document.getElementById("round");
+    const gridSizeEl = document.getElementById("grid-size");
     const timeTextEl = document.getElementById("time-text");
     const timerBarEl = document.getElementById("timer-bar");
     const bestEl = document.getElementById("best");
@@ -238,18 +242,35 @@
       return Math.random() < 0.5 ? [pair[0], pair[1]] : [pair[1], pair[0]];
     }
 
+    function updateFontSize(dimension) {
+      const gap = dimension > 12 ? 2 : 4;
+      gridEl.style.gap = `${gap}px`;
+      const gridWidth = gridEl.clientWidth;
+      const cellSize = (gridWidth - gap * (dimension - 1)) / dimension;
+      const fontSize = Math.max(8, Math.floor(cellSize * 0.6));
+      gridEl.style.fontSize = `${fontSize}px`;
+    }
+
     function nextRound() {
+      const dimension = round + 1; // Round 1 = 2x2, Round 2 = 3x3, etc.
+      const totalCells = dimension * dimension;
+
       roundEl.textContent = round;
+      gridSizeEl.textContent = `${dimension}×${dimension}`;
       gridEl.innerHTML = "";
+      gridEl.style.gridTemplateColumns = `repeat(${dimension}, 1fr)`;
+      gridEl.style.gridTemplateRows = `repeat(${dimension}, 1fr)`;
+      updateFontSize(dimension);
 
       const [commonEmoji, oddEmoji] = pickPair();
-      oddIndex = Math.floor(Math.random() * GRID_SIZE);
+      oddIndex = Math.floor(Math.random() * totalCells);
 
-      for (let i = 0; i < GRID_SIZE; i++) {
+      for (let i = 0; i < totalCells; i++) {
         const cell = document.createElement("button");
         cell.className = "cell";
         cell.type = "button";
         cell.textContent = i === oddIndex ? oddEmoji : commonEmoji;
+        cell.style.fontSize = "inherit";
         cell.dataset.index = i;
         cell.addEventListener("click", handleCellClick);
         gridEl.appendChild(cell);
@@ -323,11 +344,17 @@
 
       setTimeout(() => {
         overlayTitleEl.textContent = "Game Over";
-        overlayMessageEl.textContent = `${reason} You cleared ${score} round${score === 1 ? "" : "s"}. Best: ${bestScore}.`;
+        overlayMessageEl.textContent = `${reason} You reached a ${round + 1}×${round + 1} grid and cleared ${score} round${score === 1 ? "" : "s"}. Best: ${bestScore}.`;
         startBtn.textContent = "Play Again";
         overlayEl.classList.remove("hidden");
       }, 650);
     }
+
+    window.addEventListener("resize", () => {
+      if (gridEl.children.length > 0) {
+        updateFontSize(round + 1);
+      }
+    });
 
     startBtn.addEventListener("click", startGame);
   </script>
